@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Guía Interactiva de Diagnóstico con Multímetro Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Semantic & instrument tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Multimeter schematic tokens */
+      --meter-body: #262626;
+      --meter-bezel: #393939;
+      --meter-dial: #161616;
+      --meter-tick: #c6c6c6;
+      --lcd-bg: #dbe3dc;
+      --lcd-ink: #161616;
+      --lcd-muted: #525252;
+      --probe-red: #da1e28;
+      --probe-black: #161616;
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography Helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .headline-split {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-split strong {
+      font-weight: 600;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+    .small-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.625rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    /* Header & KPI Strip */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .header-title-block {
+      max-width: 72ch;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .kpi-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      background: var(--surface-container-high);
+      transform: translateY(1px);
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-lg);
+    }
+    .btn--primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn--secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn--secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-sm);
+    }
+    .btn--ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* Main Asymmetric Workspace (4 + 8) */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Left Catalog Sidebar */
+    .catalog-panel {
+      background: var(--surface-container);
+      display: grid;
+      gap: 0;
+    }
+    .catalog-controls {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .search-row {
+      display: flex;
+      align-items: stretch;
+      background: var(--background);
+      border-bottom: var(--field-rule);
+    }
+    .search-input {
+      width: 100%;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-radius: 0;
+    }
+    .search-input::placeholder {
+      color: var(--on-surface-variant);
+    }
+    .search-clear {
+      min-width: 40px;
+      min-height: 40px;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .cat-tab {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .cat-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .cat-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .catalog-count {
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .component-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+    }
+    .component-item + .component-item {
+      border-top: var(--rule);
+    }
+    .component-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      border-left: 2px solid transparent;
+      background: transparent;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .component-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .component-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--indicator);
+    }
+    .comp-symbol {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      background: var(--background);
+      color: var(--on-surface);
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: var(--rule);
+    }
+    .component-btn.is-active .comp-symbol {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .comp-meta {
+      display: grid;
+      gap: 2px;
+    }
+    .comp-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .comp-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .component-btn.is-active .comp-sub {
+      color: var(--on-primary-container);
+    }
+
+    .empty-catalog {
+      padding: var(--space-lg) var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      justify-items: start;
+    }
+
+    /* Right Diagnostic Detail Canvas */
+    .detail-panel {
+      display: grid;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .detail-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .detail-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .carbon-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .carbon-tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .carbon-tag--positive {
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .carbon-tag--danger {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .carbon-tag--warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    /* Interactive Bench Grid (SVG Instrument + Scenario Simulator) */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    @container (max-width: 720px) {
+      .bench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meter-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+      align-content: start;
+    }
+    .meter-svg-wrap {
+      width: 100%;
+      max-width: 280px;
+    }
+    .meter-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .dial-pointer {
+      transition: transform var(--dur-short) var(--ease-out);
+      transform-origin: 150px 222px;
+    }
+
+    .simulator-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .schematic-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .schematic-svg {
+      width: 100%;
+      height: auto;
+      min-height: 140px;
+      max-height: 185px;
+      display: block;
+    }
+
+    .scenario-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .scenario-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .scenario-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Notification Strip (Carbon 3px left bar) */
+    .verdict-strip {
+      background: var(--background);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .verdict-strip.state-positive { border-left-color: var(--positive); }
+    .verdict-strip.state-error { border-left-color: var(--error); }
+    .verdict-strip.state-warning { border-left-color: var(--warning); }
+
+    .verdict-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .verdict-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .verdict-badge.state-positive { color: var(--positive); }
+    .verdict-badge.state-error { color: var(--error); }
+    .verdict-badge.state-warning { color: var(--warning); }
+    .verdict-badge.state-info { color: var(--primary); }
+
+    .verdict-reading {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Conditions 4-Tile Grid */
+    .conditions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    @container (max-width: 560px) {
+      .conditions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .condition-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .condition-value {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    /* Safety Alert Banner */
+    .safety-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--error);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .safety-strip.is-low-risk {
+      border-left-color: var(--primary);
+    }
+    .safety-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--error);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .safety-strip.is-low-risk .safety-title {
+      color: var(--primary);
+    }
+
+    /* Steps & Workshop Tip Split */
+    .procedure-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    @container (max-width: 680px) {
+      .procedure-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .steps-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+    }
+    .steps-list li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      align-items: baseline;
+    }
+    .steps-list li + li {
+      border-top: var(--rule);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .tip-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .tip-box {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Diagnostic Criteria Table (Carbon Zebra) */
+    .table-section {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table tbody tr.is-row-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Supporting Modules Section */
+    .module-section {
+      border-top: var(--rule);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Dual Support Modules: Range Assistant + 10-Second Safety Checklist */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .tool-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .range-form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .carbon-input,
+    .carbon-select {
+      width: 100%;
+      height: 40px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .preset-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+    .range-output {
+      background: var(--background);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Checklist */
+    .checklist-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--surface-container-high);
+      width: 100%;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-fill.is-complete {
+      background: var(--positive);
+    }
+    .checklist-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+    }
+    .checklist-items li + li {
+      border-top: var(--rule);
+    }
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-text {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .check-input:checked + .check-text {
+      color: var(--on-surface-variant);
+    }
+
+    /* Traps & Symbology Grid */
+    .traps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .trap-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      border-top: 2px solid var(--outline-variant);
+    }
+    .trap-card.is-critical {
+      border-top-color: var(--error);
+    }
+    .trap-compare {
+      background: var(--background);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+    }
+    .trap-line {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Mobile Responsive Breakpoint */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .range-form-row {
+        grid-template-columns: 1fr;
+      }
+      .bench-grid {
+        grid-template-columns: 1fr;
+      }
+      .conditions-grid {
+        grid-template-columns: 1fr;
+      }
+      .procedure-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- Header & Top KPI Summary -->
+    <header class="site-header">
+      <div class="header-top">
+        <div class="header-title-block">
+          <span class="mono-label">Banco de diagnóstico técnico · Instrumentación y mediciones</span>
+          <h1 class="headline-split">Guía interactiva de diagnóstico con <strong>multímetro digital</strong></h1>
+          <p class="helper-text">Seleccioná la magnitud eléctrica o componente electrónico para consultar sus condiciones exactas de medición, ubicación de puntas, esquema de conexión y criterios técnicos para distinguir un elemento sano de uno fallado.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="sound-toggle-btn" class="btn btn--secondary btn--compact" onclick="toggleAudioBeep()">
+            <span id="sound-toggle-label">Audio de continuidad: Apagado</span>
+          </button>
+          <a href="#asistente-rangos" class="btn btn--ghost btn--compact">Selector de escala</a>
+          <a href="#checklist-seguridad" class="btn btn--ghost btn--compact">Checklist 10 s</a>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile is-indicated">
+          <span class="mono-label">Regla de conexión</span>
+          <div class="key-value">Negra → COM</div>
+          <p class="helper-text">Conectá primero la punta negra en COM y retirala última al terminar.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Sin energía obligatoria</span>
+          <div class="key-value">Ω · 🔊 · ▸|— · µF</div>
+          <p class="helper-text">Desenchufá el equipo y descargá capacitores antes de medir.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Umbral de descarga</span>
+          <div class="key-value">&gt; 42 V~ / 60 V⎓</div>
+          <p class="helper-text">Para 220 V domiciliarios usá tester CAT III y capuchones protectores.</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Medición de corriente</span>
+          <div class="key-value">Siempre en serie</div>
+          <p class="helper-text">Nunca midas en paralelo con puntas en 10A/mA: fundís el fusible.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Explorer Workspace -->
+    <main class="workspace" aria-label="Explorador de mediciones con multímetro">
+      <!-- Left Navigation / Search -->
+      <nav class="catalog-panel" aria-label="Selector de magnitudes y componentes">
+        <div class="catalog-controls">
+          <div class="field-group">
+            <label for="search-component" class="field-label">Buscar magnitud o componente</label>
+            <div class="search-row">
+              <input
+                type="search"
+                id="search-component"
+                class="search-input"
+                placeholder="Ej: diodo, 220 V, capacitor, OL, fuga..."
+                oninput="handleSearchInput(this.value)"
+              >
+              <button type="button" class="search-clear" aria-label="Limpiar búsqueda" onclick="clearSearch()">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="category-tabs" role="tablist" aria-label="Filtrar por categoría">
+            <button type="button" class="cat-tab is-active" data-cat="todos" onclick="setCategory('todos')">Todos</button>
+            <button type="button" class="cat-tab" data-cat="magnitudes" onclick="setCategory('magnitudes')">Magnitudes</button>
+            <button type="button" class="cat-tab" data-cat="pasivos" onclick="setCategory('pasivos')">Pasivos y Placa</button>
+            <button type="button" class="cat-tab" data-cat="semiconductores" onclick="setCategory('semiconductores')">Semiconductores</button>
+          </div>
+        </div>
+
+        <div class="catalog-count">
+          <span>Elementos disponibles</span>
+          <span id="catalog-count-val">11 / 11</span>
+        </div>
+
+        <ul id="component-list" class="component-list"></ul>
+
+        <div id="empty-catalog" class="empty-catalog" hidden>
+          <p class="helper-text">No hay coincidencias para tu búsqueda o filtro actual.</p>
+          <button type="button" class="btn btn--primary btn--compact" onclick="resetFilters()">Mostrar todos los elementos</button>
+        </div>
+      </nav>
+
+      <!-- Right Detail Panel -->
+      <section id="detail-panel" class="detail-panel" aria-live="polite">
+        <!-- Header of Selected Component -->
+        <div class="detail-header">
+          <div class="detail-header-row">
+            <div>
+              <span id="detail-category-label" class="mono-label">Magnitudes eléctricas</span>
+              <h2 id="detail-title" class="section-title">Voltaje <strong>Continuo (CC)</strong></h2>
+            </div>
+            <div id="detail-tags" class="tag-row"></div>
+          </div>
+          <p id="detail-summary" class="helper-text"></p>
+        </div>
+
+        <!-- Visual Multimeter Bench & Scenario Simulator -->
+        <div class="bench-grid">
+          <!-- Interactive SVG Digital Multimeter -->
+          <div class="meter-card">
+            <span class="mono-label">Configuración del instrumento</span>
+            <div class="meter-svg-wrap">
+              <svg class="meter-svg" viewBox="0 0 300 410" role="img" aria-label="Esquema interactivo de multímetro digital">
+                <!-- Outer Body -->
+                <rect x="18" y="10" width="264" height="390" fill="var(--meter-body)" stroke="var(--on-surface)" stroke-width="2"/>
+                <rect x="28" y="20" width="244" height="370" fill="var(--meter-bezel)"/>
+                <!-- Top Spec Line -->
+                <text x="40" y="38" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1">CAT III 600V · 10 MΩ</text>
+                <circle id="svg-beep-led" cx="252" cy="34" r="5" fill="var(--meter-tick)"/>
+
+                <!-- LCD Screen -->
+                <rect x="40" y="48" width="220" height="78" fill="var(--lcd-bg)" stroke="var(--on-surface)" stroke-width="2"/>
+                <text id="svg-lcd-mode" x="50" y="65" fill="var(--lcd-muted)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">DC · AUTO/MAN</text>
+                <text id="svg-lcd-beep" x="250" y="65" text-anchor="end" fill="var(--lcd-muted)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600"></text>
+                <text id="svg-lcd-value" x="210" y="108" text-anchor="end" fill="var(--lcd-ink)" font-family="IBM Plex Mono, monospace" font-size="34" font-weight="600">12.60</text>
+                <text id="svg-lcd-unit" x="250" y="108" text-anchor="end" fill="var(--lcd-ink)" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">V</text>
+                <text id="svg-lcd-scale-note" x="50" y="118" fill="var(--lcd-muted)" font-family="IBM Plex Mono, monospace" font-size="9">RANGO: 20 V</text>
+
+                <!-- Function Buttons Strip -->
+                <rect x="42" y="136" width="48" height="16" fill="var(--meter-dial)"/>
+                <text x="66" y="147" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="8">HOLD</text>
+                <rect x="98" y="136" width="48" height="16" fill="var(--meter-dial)"/>
+                <text x="122" y="147" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="8">RANGE</text>
+                <rect x="154" y="136" width="48" height="16" fill="var(--meter-dial)"/>
+                <text x="178" y="147" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="8">REL</text>
+                <rect x="210" y="136" width="48" height="16" fill="var(--meter-dial)"/>
+                <text x="234" y="147" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="8">LoZ</text>
+
+                <!-- Rotary Dial Ring -->
+                <circle cx="150" cy="222" r="56" fill="var(--meter-dial)" stroke="var(--meter-tick)" stroke-width="1"/>
+                <circle cx="150" cy="222" r="36" fill="var(--meter-bezel)"/>
+
+                <!-- Dial Labels around circle (r=72 around 150,222) -->
+                <text id="dial-lbl-OFF" x="150" y="158" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">OFF</text>
+                <text id="dial-lbl-VAC" x="195" y="168" text-anchor="start" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('voltaje-ca')">V~</text>
+                <text id="dial-lbl-VDC" x="218" y="202" text-anchor="start" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('voltaje-cc')">V⎓</text>
+                <text id="dial-lbl-mV" x="220" y="238" text-anchor="start" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('caida-tension')">mV</text>
+                <text id="dial-lbl-OHM" x="195" y="276" text-anchor="start" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('resistencia')">Ω</text>
+                <text id="dial-lbl-CONT" x="150" y="294" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('continuidad')">CONT</text>
+                <text id="dial-lbl-DIODE" x="104" y="276" text-anchor="end" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('diodo')">▸|—</text>
+                <text id="dial-lbl-CAP" x="80" y="238" text-anchor="end" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('capacitor')">µF</text>
+                <text id="dial-lbl-AMP" x="82" y="202" text-anchor="end" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('corriente')">A</text>
+                <text id="dial-lbl-TEMP" x="105" y="168" text-anchor="end" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" style="cursor:pointer;" onclick="selectComponent('temperatura')">°C</text>
+
+                <!-- Rotating Pointer Knob (center 150,222) -->
+                <g id="svg-dial-knob" class="dial-pointer" style="transform-origin: 150px 222px;">
+                  <rect x="145" y="182" width="10" height="80" fill="var(--meter-tick)"/>
+                  <polygon points="150,174 143,190 157,190" fill="var(--primary)"/>
+                </g>
+
+                <!-- 4 Input Jacks at Bottom -->
+                <!-- 10A -->
+                <circle id="jack-ring-10A" cx="62" cy="346" r="15" fill="var(--meter-dial)" stroke="var(--meter-tick)" stroke-width="2"/>
+                <circle id="jack-core-10A" cx="62" cy="346" r="7" fill="var(--meter-body)"/>
+                <text x="62" y="324" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">10A</text>
+
+                <!-- mA -->
+                <circle id="jack-ring-mA" cx="120" cy="346" r="15" fill="var(--meter-dial)" stroke="var(--meter-tick)" stroke-width="2"/>
+                <circle id="jack-core-mA" cx="120" cy="346" r="7" fill="var(--meter-body)"/>
+                <text x="120" y="324" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">mA</text>
+
+                <!-- COM -->
+                <circle id="jack-ring-COM" cx="178" cy="346" r="15" fill="var(--meter-dial)" stroke="var(--probe-black)" stroke-width="3"/>
+                <circle id="jack-core-COM" cx="178" cy="346" r="8" fill="var(--probe-black)"/>
+                <text x="178" y="324" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">COM</text>
+
+                <!-- VΩmA -->
+                <circle id="jack-ring-V" cx="236" cy="346" r="15" fill="var(--meter-dial)" stroke="var(--probe-red)" stroke-width="3"/>
+                <circle id="jack-core-V" cx="236" cy="346" r="8" fill="var(--probe-red)"/>
+                <text x="236" y="324" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">V·Ω·mA</text>
+
+                <!-- Bottom Probe Labels -->
+                <text id="svg-probe-legend" x="150" y="380" text-anchor="middle" fill="var(--meter-tick)" font-family="IBM Plex Mono, monospace" font-size="9">NEGRA: COM  |  ROJA: V·Ω·mA</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Schematic + Interactive Fault / Reading Simulator -->
+          <div class="simulator-card">
+            <div class="schematic-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <span class="mono-label">Esquema de conexión</span>
+                <span id="schematic-power-badge" class="carbon-tag">Circuito con energía</span>
+              </div>
+              <svg id="schematic-svg" class="schematic-svg" viewBox="0 0 380 165" role="img" aria-label="Diagrama esquemático de conexión de puntas">
+              </svg>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Simular lectura de diagnóstico en pantalla</span>
+              <div id="scenario-buttons" class="scenario-buttons"></div>
+            </div>
+
+            <div id="verdict-strip" class="verdict-strip state-positive">
+              <div class="verdict-header">
+                <span id="verdict-badge" class="verdict-badge state-positive">Estado normal</span>
+                <span id="verdict-reading" class="verdict-reading">12.60 V⎓</span>
+              </div>
+              <p id="verdict-meaning" style="margin:0; font-size:0.875rem;"></p>
+              <p id="verdict-action" class="helper-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Condiciones Precisas de Medición -->
+        <div>
+          <span class="mono-label" style="margin-bottom: var(--space-sm);">1 · Condiciones precisas de medición</span>
+          <div class="conditions-grid">
+            <div class="condition-tile">
+              <span class="mono-label">Estado del circuito</span>
+              <div id="cond-power" class="condition-value"></div>
+              <p id="cond-power-note" class="helper-text"></p>
+            </div>
+            <div class="condition-tile">
+              <span class="mono-label">Escala o rango</span>
+              <div id="cond-range" class="condition-value"></div>
+              <p id="cond-range-note" class="helper-text"></p>
+            </div>
+            <div class="condition-tile">
+              <span class="mono-label">Colocación de puntas</span>
+              <div id="cond-probes" class="condition-value"></div>
+              <p id="cond-probes-note" class="helper-text"></p>
+            </div>
+            <div class="condition-tile">
+              <span class="mono-label">Desoldado y preparación</span>
+              <div id="cond-desolder" class="condition-value"></div>
+              <p id="cond-desolder-note" class="helper-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safety Strip -->
+        <div id="safety-strip" class="safety-strip">
+          <div class="safety-title">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 6V9.5M8 11.5V12" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <span id="safety-label">Medidas de seguridad críticas</span>
+          </div>
+          <p id="safety-text" style="margin:0; font-size:0.9375rem;"></p>
+        </div>
+
+        <!-- Step by Step + Workshop Tip -->
+        <div class="procedure-split">
+          <div class="steps-panel">
+            <h3 class="small-heading">Procedimiento paso a paso</h3>
+            <ol id="steps-list" class="steps-list"></ol>
+          </div>
+          <div class="tip-panel">
+            <h3 class="small-heading">Atajo de taller y error a evitar</h3>
+            <div class="tip-box">
+              <span class="mono-label">Tip práctico</span>
+              <p id="workshop-tip" style="margin:0; font-size:0.875rem;"></p>
+            </div>
+            <div class="tip-box" style="border-left-color: var(--error);">
+              <span class="mono-label" style="color: var(--error);">Error frecuente</span>
+              <p id="common-mistake" style="margin:0; font-size:0.875rem;"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Criterios de Diagnóstico Table -->
+        <div class="table-section">
+          <span class="mono-label">2 · Criterios de diagnóstico: lecturas esperadas y fallas</span>
+          <div class="table-scroll">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Condición / Falla</th>
+                  <th>Lectura típica</th>
+                  <th>Interpretación técnica</th>
+                  <th>Acción recomendada</th>
+                </tr>
+              </thead>
+              <tbody id="criteria-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Supporting Tools: Manual Range Assistant & 10-Second Safety Checklist -->
+    <section class="module-section" aria-label="Herramientas prácticas de medición">
+      <div class="tools-grid">
+        <!-- Manual Range Assistant -->
+        <div id="asistente-rangos" class="tool-panel">
+          <div class="section-head">
+            <div>
+              <span class="mono-label">Selector de escala manual</span>
+              <h2 class="section-title">¿Qué <strong>escala elegir</strong> en un tester manual?</h2>
+            </div>
+          </div>
+          <p class="helper-text">En un multímetro de rango manual debés elegir la menor escala que supere al valor esperado. Si no sabés qué valor esperar, empezá por la más alta y bajá de a un escalón hasta obtener varios dígitos sin <code>OL</code>.</p>
+
+          <div class="field-group">
+            <span class="field-label">Ejemplos rápidos de taller</span>
+            <div id="range-presets" class="preset-row">
+              <button type="button" class="preset-btn is-active" onclick="applyRangePreset('vdc', 1.5, this)">Pila AA (1,5 V⎓)</button>
+              <button type="button" class="preset-btn" onclick="applyRangePreset('vdc', 12.6, this)">Batería auto (12,6 V⎓)</button>
+              <button type="button" class="preset-btn" onclick="applyRangePreset('vac', 220, this)">Tomacorriente (220 V~)</button>
+              <button type="button" class="preset-btn" onclick="applyRangePreset('ohm', 4700, this)">Resistencia 4,7 kΩ</button>
+              <button type="button" class="preset-btn" onclick="applyRangePreset('ohm', 48, this)">Calefactor 1000 W (48 Ω)</button>
+              <button type="button" class="preset-btn" onclick="applyRangePreset('vdc', 0.08, this)">Caída de tensión (0,08 V)</button>
+            </div>
+          </div>
+
+          <div class="range-form-row">
+            <div class="field-group">
+              <label for="range-type" class="field-label">Magnitud a medir</label>
+              <select id="range-type" class="carbon-select" onchange="updateRangeCalculator()">
+                <option value="vdc">Voltaje Continuo (V⎓ / DCV)</option>
+                <option value="vac">Voltaje Alterno (V~ / ACV)</option>
+                <option value="ohm">Resistencia (Ω)</option>
+                <option value="adc">Corriente Continua (A⎓ / mA)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="range-expected" class="field-label">Valor esperado (en V, Ω o A)</label>
+              <input
+                type="number"
+                id="range-expected"
+                class="carbon-input"
+                value="1.5"
+                min="0"
+                step="any"
+                oninput="updateRangeCalculator()"
+              >
+            </div>
+          </div>
+
+          <div class="range-output">
+            <span class="mono-label">Escala recomendada</span>
+            <div id="range-result-scale" class="key-value">2 V (o 2000m)</div>
+            <p id="range-result-why" style="margin:0; font-size:0.875rem;"></p>
+            <p id="range-result-overload" class="helper-text"></p>
+          </div>
+        </div>
+
+        <!-- 10-Second Safety Checklist -->
+        <div id="checklist-seguridad" class="tool-panel">
+          <div class="section-head">
+            <div>
+              <span class="mono-label">Protocolo previo</span>
+              <h2 class="section-title">Checklist de <strong>10 segundos</strong></h2>
+            </div>
+            <button type="button" id="reset-checklist-btn" class="btn btn--ghost btn--compact" onclick="resetChecklist(this)">Reiniciar</button>
+          </div>
+
+          <div class="checklist-progress">
+            <span id="checklist-status-text" style="font-size:0.875rem; font-weight:600;">0 de 8 verificaciones listas</span>
+            <span id="checklist-percent" class="mono-label">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="checklist-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <ul id="checklist-items" class="checklist-items"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Traps & Reference Module -->
+    <section class="module-section" aria-label="Trampas clásicas de diagnóstico y simbología">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">Lecturas engañosas y límites del instrumento</span>
+          <h2 class="section-title">Por qué un multímetro <strong>puede engañarte</strong></h2>
+        </div>
+      </div>
+
+      <div class="traps-grid">
+        <article class="trap-card is-critical">
+          <span class="mono-label">Trampa 01 · Tensión alterna</span>
+          <h3 class="small-heading">Tensión fantasma por acoplamiento</h3>
+          <p class="helper-text">Un cable desconectado junto a otro de 220 V puede inducir lectura en un tester común de 10 MΩ sin haber potencia real detrás.</p>
+          <div class="trap-compare">
+            <div class="trap-line"><span>Tester común (10 MΩ)</span><strong class="mono-cell">47,3 V~</strong></div>
+            <div class="trap-line"><span>Modo LoZ (pocos kΩ) o con carga</span><strong class="mono-cell" style="color:var(--positive);">0,4 V~</strong></div>
+          </div>
+        </article>
+
+        <article class="trap-card">
+          <span class="mono-label">Trampa 02 · Alta impedancia</span>
+          <h3 class="small-heading">Efecto de carga de 10 MΩ</h3>
+          <p class="helper-text">Si el punto medido supera los 100 kΩ (ej. divisor de dos resistencias de 10 MΩ sobre 10 V), el tester queda en paralelo y baja la lectura.</p>
+          <div class="trap-compare">
+            <div class="trap-line"><span>Tensión teórica esperada</span><strong class="mono-cell">5,00 V</strong></div>
+            <div class="trap-line"><span>Lectura real del tester</span><strong class="mono-cell" style="color:var(--warning);">3,33 V</strong></div>
+          </div>
+        </article>
+
+        <article class="trap-card">
+          <span class="mono-label">Trampa 03 · Cables sulfatados</span>
+          <h3 class="small-heading">Medir sin carga vs. caída de tensión</h3>
+          <p class="helper-text">Un cable con un solo hilo sano marca 12 V perfectos en vacío porque el tester casi no consume corriente; al encender la carga, la tensión se desploma.</p>
+          <div class="trap-compare">
+            <div class="trap-line"><span>En vacío (sin consumo)</span><strong class="mono-cell">12,60 V</strong></div>
+            <div class="trap-line"><span>Prueba reina (en tramo con carga)</span><strong class="mono-cell" style="color:var(--positive);">ΔV ≈ 0,00 V</strong></div>
+          </div>
+        </article>
+
+        <article class="trap-card">
+          <span class="mono-label">Trampa 04 · Electrolíticos y 220 V</span>
+          <h3 class="small-heading">Lo que el tester estándar no mide</h3>
+          <p class="helper-text">Un capacitor viejo puede marcar su capacidad nominal (±20%) pero tener <strong>ESR alta</strong> en fuentes conmutadas. Y para corriente en 220 V usá pinza amperométrica sobre un solo cable.</p>
+          <div class="trap-compare">
+            <div class="trap-line"><span>Signos físicos de ESR alta</span><strong class="mono-cell">Tapa abombada / fuga</strong></div>
+            <div class="trap-line"><span>Corriente domiciliaria 220 V</span><strong class="mono-cell">Pinza amperométrica</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <span class="mono-label">Fuentes técnicas de referencia</span>
+      <p class="helper-text">Contenido técnico sistematizado a partir de: El Mapa del Multímetro · Guía Completa del Multímetro y Su Uso · Guía Práctica del Uso del Multímetro (Prof. José Santos Mamani Laura) · Multímetro Desde Cero · Partes y Funciones del Multímetro · Uso de Multímetro Avanzado · Uso y Funciones del Multímetro Digital.</p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const CHECKLIST_ITEMS = [
+      { id: `chk-leads`, text: `Las puntas de prueba están sanas, sin cortes en la aislación ni metal pelado.` },
+      { id: `chk-com`, text: `La punta negra está conectada firme en el borne COM.` },
+      { id: `chk-red`, text: `La punta roja está en el borne correcto (V·Ω·mA para tensión/ohms/diodo, o 10A/mA solo para corriente en serie).` },
+      { id: `chk-dial`, text: `La perilla selectora está en la función exacta (¿CA ~ o CC ⎓?) y con las puntas fuera del circuito antes de girarla.` },
+      { id: `chk-scale`, text: `La escala manual supera el valor esperado (o el tester está en autorango).` },
+      { id: `chk-power`, text: `Confirmé si el circuito debe estar CON energía (tensión/corriente) o SIN energía y descargado (Ω, continuidad, diodo, µF).` },
+      { id: `chk-bat`, text: `El display no muestra aviso de batería baja del multímetro (evita lecturas mentirosas).` },
+      { id: `chk-hands`, text: `Manos secas, postura estable y dedos siempre detrás del protector de las puntas.` }
+    ];
+
+    const MEASURE_ITEMS = [
+      {
+        id: `voltaje-cc`,
+        symbol: `V⎓`,
+        name: `Voltaje Continuo (CC / DCV)`,
+        category: `magnitudes`,
+        categoryLabel: `Magnitudes eléctricas`,
+        shortCond: `Con energía · En paralelo`,
+        summary: `Mide la diferencia de potencial constante en pilas, baterías (1,5 V, 9 V, 12 V de auto/moto) y líneas de alimentación de fuentes (5 V, 12 V).`,
+        dialKey: `VDC`,
+        dialAngle: 68,
+        redJack: `V`,
+        modeText: `DC · V⎓`,
+        powerState: `on`,
+        powerBadge: `Circuito CON energía`,
+        tags: [
+          { label: `En paralelo`, tone: `default` },
+          { label: `Con carga preferible`, tone: `positive` },
+          { label: `No desoldar`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `CON energía (encendido)`,
+          powerNote: `En lo posible medí con el circuito trabajando (con carga); en vacío un cable dañado puede fingir 12 V.`,
+          range: `V⎓ · Escala superior al esperado`,
+          rangeNote: `Pila 1,5 V → escala 2 V (o 2000m). Batería 12,6 V → escala 20 V. Si no sabés, empezá por la más alta.`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `En paralelo: roja al positivo (+), negra al negativo (− / masa). Primero la negra, última la negra.`,
+          desolder: `NO requiere desoldar`,
+          desolderNote: `Se mide directamente sobre bornes o puntos de prueba de la placa alimentada.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Precaución arriba de 60 V CC`,
+        safetyText: `Tensiones superiores a 60 V en corriente continua presentan riesgo de descarga eléctrica. Mantené los dedos detrás del protector de las puntas y nunca cambies la perilla de rango mientras las puntas tocan el circuito.`,
+        steps: [
+          `Colocá las puntas fuera del circuito y girá la perilla a V⎓ (línea continua con puntos) en un rango mayor al esperado.`,
+          `Insertá el cable negro en COM y el rojo en V·Ω·mA.`,
+          `Apoyá primero la punta negra en el punto negativo o masa (−), y luego la roja en el positivo (+), en paralelo.`,
+          `Leé de izquierda a derecha: número, unidad (V o mV) y símbolo DC. Retirá primero la roja y al final la negra.`
+        ],
+        workshopTip: `En un tester de 2000 cuentas, elegí la escala que te dé la resolución que necesitás: en 600 V ves enteros; en 20 V ves centésimas; para caídas de 0,08 V bajá a 200 mV (verás 80,0 mV).`,
+        commonMistake: `Medir en divisores con resistencias mayores a 100 kΩ sin recordar que la impedancia interna de 10 MΩ del tester carga el circuito y altera la lectura (ej.: 5,00 V teóricos caen a 3,33 V).`,
+        schematicType: `vdc`,
+        scenarios: [
+          {
+            id: `vdc-ok`,
+            label: `Batería sana (12,60 V)`,
+            lcdValue: `12.60`,
+            lcdUnit: `V`,
+            scaleNote: `RANGO: 20 V`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Normal · Cargada`,
+            meaning: `Una batería de automóvil de 12 V en reposo completamente cargada marca alrededor de 12,6 V. Lectura estable dentro de la exactitud ±(0,5% + 2 dígitos).`,
+            action: `No requiere intervención; si querés validar su salud real, repetí la medición bajo carga (arranque o consumo).`
+          },
+          {
+            id: `vdc-low`,
+            label: `Batería baja (12,2 V) / Línea caída (0,3 V)`,
+            lcdValue: `12.20`,
+            lcdUnit: `V`,
+            scaleNote: `RANGO: 20 V`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Descargada o caída por corto`,
+            meaning: `En batería en reposo, 12,2 V indica descarga parcial. En una fuente de 5 V limitada a 1 A que cae a 0,3 V, delata un cortocircuito parcial (por ejemplo un capacitor cerámico en corto).`,
+            action: `Verificá si el voltaje cae solo al conectar carga (cable sulfatado) o buscá componentes que calienten si la fuente está limitada en corriente.`
+          },
+          {
+            id: `vdc-inv`,
+            label: `Polaridad invertida (-12,60 V)`,
+            lcdValue: `-12.60`,
+            lcdUnit: `V`,
+            scaleNote: `RANGO: 20 V`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Puntas invertidas`,
+            meaning: `El signo menos indica que la punta roja está tocando el polo negativo y la negra el positivo. No daña un multímetro digital, pero invierte la referencia.`,
+            action: `Invertí las puntas de prueba (roja al +, negra al −) para confirmar la polaridad real del circuito.`
+          },
+          {
+            id: `vdc-ol`,
+            label: `Sobreescala (OL / 1)`,
+            lcdValue: `OL`,
+            lcdUnit: `V`,
+            scaleNote: `RANGO: 2 V`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Sobreescala · Rango insuficiente`,
+            meaning: `La tensión medida supera el límite de la escala manual seleccionada (por ejemplo medir 12 V en la escala de 2 V).`,
+            action: `Retirá las puntas del circuito y subí un escalón en la perilla (por ejemplo de 2 V a 20 V o 200 V) antes de volver a medir.`
+          }
+        ],
+        criteria: [
+          { condition: `Pila AA / AAA nueva`, reading: `1,5 V – 1,6 V`, meaning: `Celda en buen estado con carga plena.`, action: `Apta para uso normal.` },
+          { condition: `Batería 12 V en reposo`, reading: `12,6 V (12,2 V baja)`, meaning: `12,6 V indica carga completa; 12,2 V indica batería descargada.`, action: `Cargar o evaluar estado con alternador/carga.` },
+          { condition: `Polaridad invertida`, reading: `-12,60 V`, meaning: `Punta roja en negativo y negra en positivo.`, action: `Invertir puntas para confirmar polaridad.` },
+          { condition: `Sobreescala`, reading: `OL o 1`, meaning: `Tensión supera la escala seleccionada.`, action: `Retirar puntas y subir el rango de V⎓.` },
+          { condition: `Línea 5 V caída bajo fuente limitada`, reading: `0,3 V (de 5 V)`, meaning: `Cortocircuito aguas abajo (ej. capacitor cerámico en corto).`, action: `Apagar, medir Ω a masa o localizar componente caliente.` }
+        ]
+      },
+      {
+        id: `voltaje-ca`,
+        symbol: `V~`,
+        name: `Voltaje Alterno (CA / ACV)`,
+        category: `magnitudes`,
+        categoryLabel: `Magnitudes eléctricas`,
+        shortCond: `Con energía · CAT III 600 V`,
+        summary: `Mide tensión eficaz (RMS) en tomacorrientes domiciliarios (220 V~), transformadores y alimentación de red alterna.`,
+        dialKey: `VAC`,
+        dialAngle: 35,
+        redJack: `V`,
+        modeText: `AC · V~`,
+        powerState: `on`,
+        powerBadge: `Circuito CON energía (220 V~)`,
+        tags: [
+          { label: `En paralelo`, tone: `default` },
+          { label: `Riesgo eléctrico real`, tone: `danger` },
+          { label: `No desoldar`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `CON energía`,
+          powerNote: `Se mide directamente sobre las dos ranuras inclinadas (fase y neutro) del tomacorriente o salida del transformador.`,
+          range: `V~ · Escala 600 V o 750 V`,
+          rangeNote: `Para 220 V domiciliarios usá la escala alta de alterna (500 V / 600 V / 750 V según el modelo). Nunca midas > 500–600 V.`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `En paralelo (en CA las puntas no tienen polaridad fija, aunque por método mantené negra en COM y roja en VΩ).`,
+          desolder: `NO requiere desoldar`,
+          desolderNote: `Usá capuchones protectores en las puntas para exponer solo unos milímetros de metal al entrar al enchufe.`
+        },
+        safetyRisk: `high`,
+        safetyLabel: `ALTO RIESGO · Electricidad de 220 V~ mortal`,
+        safetyText: `La electricidad de 220 V puede causar lesiones graves o la muerte. Hay peligro de descarga desde 42 V rms en CA. Usá un multímetro mínimo CAT III 600 V en buen estado, con manos secas, postura estable y capuchones en las puntas. Nunca abras tableros ni acometidas si dudás: eso corresponde a un electricista matriculado.`,
+        steps: [
+          `Practicá primero con pilas y baterías. Inspeccioná que los cables del tester no tengan aislación dañada.`,
+          `Conectá punta negra en COM y roja en V·Ω·mA. Colocá los capuchones aislantes dejando mínima punta metálica expuesta.`,
+          `Girá el selector a V~ (onda senoidal) en el rango 600 V o 750 V (si desconocés la tensión, siempre la escala mayor).`,
+          `Introducí las puntas en paralelo en las ranuras de fase y neutro, con dedos detrás del protector, y leé el valor RMS.`
+        ],
+        workshopTip: `Si medís un cable desconectado junto a otro de 220 V y el display marca ~47 V~, activá el modo LoZ (baja impedancia) o conectá una carga real: si cae cerca de 0 V, era tensión fantasma capacitiva.`,
+        commonMistake: `Dejar la punta roja en el borne 10A o mA por una medición previa y enchufarla a un tomacorriente de 220 V: provoca un cortocircuito violento y puede explotar el fusible o el tester.`,
+        schematicType: `vac`,
+        scenarios: [
+          {
+            id: `vac-ok`,
+            label: `Tomacorriente normal (221 V~)`,
+            lcdValue: `221`,
+            lcdUnit: `V~`,
+            scaleNote: `RANGO: 600 V~`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Normal · Tensión nominal`,
+            meaning: `Valor eficaz sinusoidal dentro del rango domiciliario esperado (~220 V~). Confirma presencia de fase y neutro en el tomacorriente.`,
+            action: `Retirá las puntas con cuidado manteniendo los dedos detrás del protector.`
+          },
+          {
+            id: `vac-ghost`,
+            label: `Tensión fantasma (47,3 V~ → 0,4 V~ LoZ)`,
+            lcdValue: `47.3`,
+            lcdUnit: `V~`,
+            scaleNote: `RANGO: 10 MΩ`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Posible tensión fantasma`,
+            meaning: `Un tester de 10 MΩ capta acoplamiento capacitivo de cables energizados cercanos (incluso con las puntas al aire o cable desconectado).`,
+            action: `Cambiá a modo LoZ (baja impedancia de pocos kΩ) o medí con una lámpara de prueba en paralelo: si cae a ~0,4 V~, no había energía real.`
+          },
+          {
+            id: `vac-zero`,
+            label: `Sin tensión (0 V~)`,
+            lcdValue: `0.0`,
+            lcdUnit: `V~`,
+            scaleNote: `RANGO: 600 V~`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Circuito sin suministro`,
+            meaning: `No hay diferencia de potencial entre fase y neutro (llave térmica/disyuntor abierto, corte de línea o neutro interrumpido).`,
+            action: `Confirmá probando el tester en un enchufe que sepas que funciona para verificar que el instrumento no miente.`
+          },
+          {
+            id: `vac-ol`,
+            label: `Sobreescala (OL)`,
+            lcdValue: `OL`,
+            lcdUnit: `V~`,
+            scaleNote: `RANGO: 200 V~`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Sobreescala · Peligro de exceso`,
+            meaning: `La tensión alterna supera el rango elegido (ej. medir 220 V en escala 200 V~) o supera el límite del multímetro.`,
+            action: `Retirá inmediatamente las puntas y seleccioná la escala de 500/600/750 V~ (sin superar el máximo del instrumento).`
+          }
+        ],
+        criteria: [
+          { condition: `Red domiciliaria 220 V sana`, reading: `~220 V – 225 V~`, meaning: `Valor RMS normal entre fase y neutro.`, action: `Circuito energizado correctamente.` },
+          { condition: `Acoplamiento capacitivo (cable libre)`, reading: `~47,3 V~ (baja a 0,4 V~ en LoZ)`, meaning: `Tensión fantasma sin capacidad de entregar corriente.`, action: `Validar con modo LoZ o carga real en paralelo.` },
+          { condition: `Falta de suministro / corte`, reading: `0,0 V~`, meaning: `Sin alimentación o conductor cortado.`, action: `Probar tester en toma conocido; revisar protecciones.` },
+          { condition: `Rango 200 V~ usado en 220 V`, reading: `OL o 1`, meaning: `Sobreescala por rango insuficiente.`, action: `Subir a 600 V~ o 750 V~.` }
+        ]
+      },
+      {
+        id: `caida-tension`,
+        symbol: `ΔV`,
+        name: `Caída de Tensión (Técnica Reina)`,
+        category: `magnitudes`,
+        categoryLabel: `Magnitudes eléctricas`,
+        shortCond: `Con carga funcionando · Escala fina`,
+        summary: `La prueba más poderosa para detectar cables con hilos cortados, bornes sulfatados, interruptores gastados o masas deficientes que el modo Ohms no ve.`,
+        dialKey: `mV`,
+        dialAngle: 98,
+        redJack: `V`,
+        modeText: `DC · mV / 2V`,
+        powerState: `on`,
+        powerBadge: `Circuito CON energía y CARGA`,
+        tags: [
+          { label: `Paralelo sobre tramo`, tone: `default` },
+          { label: `Exige corriente circulando`, tone: `positive` },
+          { label: `No desoldar`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `CON energía y equipo funcionando`,
+          powerNote: `Sin corriente circulando no hay caída (V = I × R). Encendé el motor, lámpara o consumo del tramo.`,
+          range: `V⎓ escala fina: 2 V o 200 mV`,
+          rangeNote: `Se buscan décimas o centésimas de volt. Activá MIN/MAX para capturar caídas breves durante un arranque.`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `Una punta a cada extremo del mismo tramo (cable, fusible, interruptor o conexión a masa).`,
+          desolder: `NO desoldar`,
+          desolderNote: `Exige el circuito completo armado y consumiendo corriente real.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Precaución con cargas en movimiento y arranques`,
+        safetyText: `Al medir en vehículos o motores en marcha, alejá cables y manos de poleas, ventiladores y partes calientes. No superes 60 V CC sin protección.`,
+        steps: [
+          `Hacé funcionar el circuito (encendé la lámpara, el motor o pedí que den arranque).`,
+          `Elegí una escala fina de voltaje continuo (2 V o 200 mV). Si es un evento breve, activá la función MIN/MAX.`,
+          `Apoyá una punta en cada extremo del tramo sospechoso (ej. borne negativo de batería y chasis/motor). Empezá siempre por la masa.`,
+          `Leé la tensión "perdida" en ese tramo: lo ideal es cercano a 0,00 V.`
+        ],
+        workshopTip: `Empezá siempre midiendo la caída en la masa (negativo): es la falla más frecuente en vehículos y fuentes de potencia y la que menos se revisa.`,
+        commonMistake: `Medir continuidad o resistencia con el equipo apagado y dar por bueno un cable al que solo le queda un hilo sano: en vacío pasa continuidad, pero bajo carga cae varios volts.`,
+        schematicType: `drop`,
+        scenarios: [
+          {
+            id: `drop-ok`,
+            label: `Tramo sano (0,08 V / 80,0 mV)`,
+            lcdValue: `80.0`,
+            lcdUnit: `mV`,
+            scaleNote: `RANGO: 200 mV`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Conexión óptima`,
+            meaning: `La resistencia del cable, fusible o masa es despreciable bajo corriente real: casi toda la tensión llega a la carga.`,
+            action: `Tramo verificado como sano; seguir buscando en el tramo siguiente.`
+          },
+          {
+            id: `drop-bad`,
+            label: `Conexión sulfatada (1,85 V)`,
+            lcdValue: `1.85`,
+            lcdUnit: `V`,
+            scaleNote: `RANGO: 2 V`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Resistencia oculta detectada`,
+            meaning: `Se están perdiendo 1,85 V solo en ese cable, conector, fusible o masa por sulfatación o hilos cortados (V = I × R).`,
+            action: `Limpiar terminal, reemplazar conector o cable dañado y repetir prueba bajo carga.`
+          },
+          {
+            id: `drop-open`,
+            label: `Tramo totalmente abierto (12,60 V)`,
+            lcdValue: `OL`,
+            lcdUnit: `V`,
+            scaleNote: `RANGO: 2 V`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Circuito interrumpido en ese tramo`,
+            meaning: `Toda la tensión de la fuente cae sobre el punto abierto (ej. interruptor o fusible cortado supera la escala de 2 V).`,
+            action: `Subir escala a 20 V para confirmar los 12 V de diferencia y reemplazar el fusible o interruptor abierto.`
+          }
+        ],
+        criteria: [
+          { condition: `Cable, fusible o masa en buen estado`, reading: `0,00 V – 0,10 V (≤ 100 mV)`, meaning: `Caída mínima; paso de corriente sin resistencia parásita.`, action: `Conexión aprobada.` },
+          { condition: `Falso contacto / sulfatación`, reading: `0,30 V – 3,00 V+`, meaning: `Resistencia oculta disipando potencia en calor y robando tensión a la carga.`, action: `Reparar crimpado, limpiar masa o cambiar componente.` },
+          { condition: `Elemento completamente abierto`, reading: `Tensión total de fuente (OL en 2 V)`, meaning: `Fusible quemado, llave abierta o cable cortado.`, action: `Confirmar sin carga y reemplazar.` }
+        ]
+      },
+      {
+        id: `corriente`,
+        symbol: `A`,
+        name: `Corriente Continua y Alterna (A⎓ / A~)`,
+        category: `magnitudes`,
+        categoryLabel: `Magnitudes eléctricas`,
+        shortCond: `SIEMPRE EN SERIE · Nunca en paralelo`,
+        summary: `Mide el consumo eléctrico en Amperes (A) o miliamperes (mA) de una placa o carga para detectar consumos anormales o fugas parásitas.`,
+        dialKey: `AMP`,
+        dialAngle: -68,
+        redJack: `10A`,
+        modeText: `DC / AC · A`,
+        powerState: `series`,
+        powerBadge: `Abrir circuito (sin energía) → Medir en SERIE`,
+        tags: [
+          { label: `SIEMPRE EN SERIE`, tone: `danger` },
+          { label: `Borne mA o 10A`, tone: `default` },
+          { label: `Abrir una línea`, tone: `warning` }
+        ],
+        conditions: {
+          power: `Apagar para conectar · Encender para leer`,
+          powerNote: `Desconectá la energía, abrí el circuito e intercalá el tester en serie; recién ahí energizá para leer.`,
+          range: `A⎓ o A~ · Empezar por escala mayor (10 A)`,
+          rangeNote: `Si desconocés el consumo, empezá siempre por el borne 10 A y bajá a mA solo si el consumo es menor al límite del fusible.`,
+          probes: `Negra en COM · Roja en mA o 10A`,
+          probesNote: `La corriente pasa por dentro del tester. Nunca toques bornes de tensión con la punta roja en mA o 10A.`,
+          desolder: `NO desoldar componente, SÍ abrir circuito`,
+          desolderNote: `Hay que interrumpir un conductor de alimentación para que el multímetro haga de puente.`
+        },
+        safetyRisk: `high`,
+        safetyLabel: `ADVERTENCIA CRÍTICA · Nunca en paralelo / No medir 220 V directo`,
+        safetyText: `Nunca midas corriente en paralelo con una fuente de tensión ni cuando la tensión a tierra supere 60 V: el tester actúa como un cortocircuito y funde el fusible o daña el equipo. Un multímetro básico NO está pensado para medir corriente de 220 V domiciliarios: usá una pinza amperométrica abrazando un solo cable a la vez.`,
+        steps: [
+          `Desconectá por completo la alimentación eléctrica del circuito.`,
+          `Conectá la punta negra en COM y la roja en el terminal 10A (o mA si sabés que es consumo bajo de placa).`,
+          `Girá el selector a A⎓ (CC) o A~ (CA) en el rango mayor disponible.`,
+          `Abrí el circuito en un punto e intercalá las puntas en serie con la carga.`,
+          `Energizá el circuito, leé los Amperes [A] y luego desconectá la alimentación antes de retirar las puntas. Al terminar, devolvé la punta roja al borne V·Ω·mA.`
+        ],
+        workshopTip: `Con una fuente de laboratorio y el tester en mA, un consumo anormal en una placa en reposo delata de inmediato una fuga o un componente dañado.`,
+        commonMistake: `Dejar la punta roja enchufada en 10A después de medir corriente y pasar a medir una batería o un enchufe en paralelo: cortocircuito directo y fusible interno quemado.`,
+        schematicType: `series`,
+        scenarios: [
+          {
+            id: `amp-ok`,
+            label: `Consumo nominal normal (0,42 A)`,
+            lcdValue: `0.42`,
+            lcdUnit: `A`,
+            scaleNote: `BORNE: 10A`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Consumo normal`,
+            meaning: `La corriente que atraviesa la carga coincide con su especificación nominal de trabajo.`,
+            action: `Apagá el circuito, retirá el tester, reconectá el cable y devolvé la punta roja a V·Ω·mA.`
+          },
+          {
+            id: `amp-high`,
+            label: `Consumo anormal / fuga (1,85 A)`,
+            lcdValue: `1.85`,
+            lcdUnit: `A`,
+            scaleNote: `BORNE: 10A`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Sobreconsumo o fuga parásita`,
+            meaning: `El circuito demanda mucha más corriente de la esperada (o consume estando en reposo), delatando una falla en semiconductores o capacitores.`,
+            action: `Limitá la corriente de la fuente para proteger pistas y revisá temperatura o cortos a masa en la placa.`
+          },
+          {
+            id: `amp-fuse`,
+            label: `Marca 0,00 A con equipo andando`,
+            lcdValue: `0.00`,
+            lcdUnit: `A`,
+            scaleNote: `BORNE: mA`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Fusible del tester quemado o circuito abierto`,
+            meaning: `Si el equipo no enciende al intercalar el tester en serie y marca 0,00 A, el fusible interno del borne mA/10A del multímetro puede estar fundido.`,
+            action: `Desconectá todo y probá la continuidad del fusible interno del multímetro (o pasá al borne 10A si tiene fusible independiente).`
+          },
+          {
+            id: `amp-ol`,
+            label: `Sobreescala en mA (OL)`,
+            lcdValue: `OL`,
+            lcdUnit: `mA`,
+            scaleNote: `BORNE: mA`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Exceso de rango · Riesgo de fusible`,
+            meaning: `La corriente supera el máximo del borne mA.`,
+            action: `Cortá energía de inmediato y cambiá la punta roja al borne 10A.`
+          }
+        ],
+        criteria: [
+          { condition: `Consumo dentro de especificación`, reading: `Valor nominal positivo`, meaning: `Circuito trabajando correctamente.`, action: `Volver punta roja a VΩ al terminar.` },
+          { condition: `Lectura negativa (-0,42 A)`, reading: `-0,42 A`, meaning: `Puntas intercaladas en serie al revés.`, action: `Invertir puntas para referencia positiva.` },
+          { condition: `Consumo elevado / parásito`, reading: `Superior al nominal o >0 mA en reposo`, meaning: `Falla o fuga en la placa / carga.`, action: `Aislar ramas del circuito para encontrar el consumo.` },
+          { condition: `Lectura 0,00 A y la carga no prende`, reading: `0,00 A`, meaning: `Fusible interno del amperímetro quemado o carga abierta.`, action: `Verificar y reemplazar fusible interno del tester.` }
+        ]
+      },
+      {
+        id: `resistencia`,
+        symbol: `Ω`,
+        name: `Resistencia y Cortos a Masa (Ω)`,
+        category: `pasivos`,
+        categoryLabel: `Componentes pasivos y placa`,
+        shortCond: `SIEMPRE SIN ENERGÍA · Aislar una pata`,
+        summary: `Mide resistencias fijas, bobinas, elementos calefactores, sensores y resistencia entre líneas de alimentación y masa (cortos a masa).`,
+        dialKey: `OHM`,
+        dialAngle: 145,
+        redJack: `V`,
+        modeText: `OHMS · Ω`,
+        powerState: `off`,
+        powerBadge: `Circuito SIN energía · Capacitores descargados`,
+        tags: [
+          { label: `SIEMPRE SIN ENERGÍA`, tone: `danger` },
+          { label: `Desoldar 1 pata`, tone: `warning` },
+          { label: `Sin polaridad`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `SIEMPRE SIN ENERGÍA`,
+          powerNote: `Desenchufá el equipo, sacá las pilas y descargá todos los capacitores. El tester envía una corriente propia para medir.`,
+          range: `Ω · Empezar por rango alto o inmediato superior`,
+          rangeNote: `Ej. resistencia de 4,7 kΩ → escala 20k Ω (2k es poco; 200k da menos detalle). Si no sabés el valor, bajá de escala alta.`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `En paralelo al componente sin importar el color. Antes juntá las puntas (0,1–0,5 Ω) para descontar cables o usá REL.`,
+          desolder: `SÍ, desoldar al menos una pata`,
+          desolderNote: `Excepción: al buscar cortos a masa en placa apagada entre 5 V / 12 V y GND se mide directo en placa.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Regla n.º 1: Nunca medir Ω en circuitos energizados`,
+        safetyText: `Medir resistencia con tensión presente o con capacitores de alta tensión cargados entrega lecturas falsas y puede dañar el multímetro de forma irreversible. Tampoco toques las puntas metálicas con los dedos al medir megaohms porque tu cuerpo altera la lectura.`,
+        steps: [
+          `Cortá la energía del circuito y descargá todos los capacitores.`,
+          `Desoldá al menos un terminal del resistor (salvo prueba de cortos a masa en placa).`,
+          `Conectá negra en COM y roja en V·Ω·mA. Juntá ambas puntas para verificar su resistencia propia (0,1–0,5 Ω) y usá REL si está disponible.`,
+          `Seleccioná una escala Ω superior al valor esperado (o la más alta si se desconoce), tocá los extremos y reducí la escala hasta lograr buena precisión.`
+        ],
+        workshopTip: `Un elemento calefactor de 1000 W para 220 V debería medir cerca de 48 Ω por Ley de Ohm (R = V²/P). En placa apagada, una línea de 5 V a masa marcando 0,8 Ω confirma un corto franco.`,
+        commonMistake: `Medir una resistencia soldada en la placa y creer que está desvalorizada cuando en realidad estás midiendo otros componentes en paralelo.`,
+        schematicType: `isolated`,
+        scenarios: [
+          {
+            id: `ohm-ok`,
+            label: `Resistencia 1 kΩ ±5% sana (0,98 kΩ)`,
+            lcdValue: `0.98`,
+            lcdUnit: `kΩ`,
+            scaleNote: `RANGO: 20k Ω`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Dentro de tolerancia`,
+            meaning: `Una resistencia de 1 kΩ con ±5% es válida entre 950 Ω y 1.050 Ω. 0,98 kΩ (980 Ω) está perfectamente dentro de rango.`,
+            action: `Componente en buen estado.`
+          },
+          {
+            id: `ohm-short`,
+            label: `Corto a masa en línea 5 V (0,8 Ω)`,
+            lcdValue: `0.8`,
+            lcdUnit: `Ω`,
+            scaleNote: `RANGO: 200 Ω`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Cortocircuito franco a masa`,
+            meaning: `Medir 0,8 Ω entre la línea de 5 V y GND con el equipo apagado indica que la línea está prácticamente unida a masa por un componente en corto.`,
+            action: `No energices directo sin límite de corriente. Inyectá tensión con fuente limitada (ej. 1 A) y buscá el componente que calienta.`
+          },
+          {
+            id: `ohm-open`,
+            label: `Resistencia quemada / abierta (OL)`,
+            lcdValue: `OL`,
+            lcdUnit: `Ω`,
+            scaleNote: `RANGO: 20M Ω`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Circuito abierto`,
+            meaning: `Si en la escala más alta de Ohms sigue marcando OL (o 1), el resistor o calefactor está internamente cortado.`,
+            action: `Reemplazar el componente defectuoso por uno de igual valor y potencia.`
+          },
+          {
+            id: `ohm-lowscale`,
+            label: `Escala insuficiente (OL en 2k Ω)`,
+            lcdValue: `OL`,
+            lcdUnit: `kΩ`,
+            scaleNote: `RANGO: 2k Ω`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Te quedaste corto de escala`,
+            meaning: `La resistencia supera los 2.000 Ω de la escala elegida (por ejemplo una de 4,7 kΩ medida en escala 2k Ω).`,
+            action: `Subí a la escala inmediata superior (20k Ω) para leer 4,70 kΩ.`
+          }
+        ],
+        criteria: [
+          { condition: `Dentro de tolerancia (±5%)`, reading: `950 Ω – 1.050 Ω (para 1 kΩ)`, meaning: `Valor correcto del resistor.`, action: `Componente aprobado.` },
+          { condition: `Resistencia de cables de prueba`, reading: `0,1 Ω – 0,5 Ω`, meaning: `Resistencia interna propia de las puntas al juntarlas.`, action: `Descontar manualmente o presionar REL.` },
+          { condition: `Corto a masa en placa`, reading: `< 1 Ω – 2 Ω a GND`, meaning: `Cortocircuito en la línea de alimentación.`, action: `Aislar componentes o usar fuente limitada + sonda térmica.` },
+          { condition: `Componente abierto`, reading: `OL en escala máxima`, meaning: `Elemento quemado o cortado internamente.`, action: `Reemplazar componente.` }
+        ]
+      },
+      {
+        id: `continuidad`,
+        symbol: `🔊`,
+        name: `Continuidad (Cables, Fusibles y Pistas)`,
+        category: `pasivos`,
+        categoryLabel: `Componentes pasivos y placa`,
+        shortCond: `SIEMPRE SIN ENERGÍA · Señal acústica`,
+        summary: `La prueba más rápida del taller: verifica si existe camino eléctrico continuo en cables, fusibles, interruptores, pistas de PCB, conectores y soldaduras frías.`,
+        dialKey: `CONT`,
+        dialAngle: 180,
+        redJack: `V`,
+        modeText: `CONT · 🔊`,
+        powerState: `off`,
+        powerBadge: `Circuito SIN energía · Sin carga`,
+        tags: [
+          { label: `SIEMPRE SIN ENERGÍA`, tone: `danger` },
+          { label: `Pita si < 200 Ω`, tone: `positive` },
+          { label: `No desoldar cables/fusibles`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `SIEMPRE SIN ENERGÍA`,
+          powerNote: `Desconectá alimentación y descargá capacitores antes de tocar la placa o el cable.`,
+          range: `Función Continuidad (símbolo acústico / buzzer)`,
+          rangeNote: `Emite pitido continuo cuando la resistencia medida es baja (umbral típico < 200 Ω según multímetro).`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `Una punta en cada extremo del cable, fusible, pista o interruptor sin importar la polaridad.`,
+          desolder: `NO requiere desoldar (evaluar en placa)`,
+          desolderNote: `Cables y fusibles sueltos se prueban directo; en placa sirve para rastrear pistas cortadas o soldaduras frías.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Nunca medir continuidad en cables o tableros con tensión`,
+        safetyText: `Aplicar tensión al multímetro en modo continuidad/ohms falsea la lectura y puede dañar el circuito interno de medición. Verificá primero con las puntas juntas que el buzzer pita y marca ~0,3 Ω.`,
+        steps: [
+          `Cortá la alimentación eléctrica del equipo y descargá capacitores.`,
+          `Conectá negra en COM y roja en V·Ω·mA; colocá el selector en Continuidad.`,
+          `Juntá las dos puntas de prueba un instante para confirmar que el buzzer pita (marca 0,1–0,5 Ω).`,
+          `Apoyá una punta en un extremo del cable, fusible, pista o conector y la otra en el extremo opuesto; escuchá la señal acústica.`
+        ],
+        workshopTip: `Al probar cables largos, mové suavemente el cable cerca de la ficha mientras mantenés las puntas apoyadas: si el pitido se entrecorta, hay un corte interno intermitente.`,
+        commonMistake: `Confiar en que un cable "pita" para asumir que soporta corriente alta: si queda un solo hilo sano, pita en continuidad pero cae bajo carga (usá Caída de Tensión).`,
+        schematicType: `continuity`,
+        scenarios: [
+          {
+            id: `cont-ok`,
+            label: `Cable o fusible sano (0,3 Ω + Bip)`,
+            lcdValue: `0.3`,
+            lcdUnit: `Ω`,
+            scaleNote: `BUZ: < 200 Ω`,
+            beep: true,
+            verdictType: `positive`,
+            verdictBadge: `Continuidad confirmada (Pita)`,
+            meaning: `El tester emite pitido acústico y marca 0,3 Ω: hay un camino eléctrico limpio de extremo a extremo.`,
+            action: `El fusible o cable está sano. Si es un interruptor, verificá que deje de pitar al pasarlo a OFF.`
+          },
+          {
+            id: `cont-open`,
+            label: `Fusible quemado / pista cortada (OL)`,
+            lcdValue: `OL`,
+            lcdUnit: `Ω`,
+            scaleNote: `SIN SONIDO`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Circuito abierto (No pita)`,
+            meaning: `Lectura OL sin señal acústica: el fusible está fundido, el cable cortado internamente, la pista rota o hay una soldadura fría.`,
+            action: `Reemplazar fusible (investigando por qué se quemó), reparar pista o repasar soldadura fría.`
+          },
+          {
+            id: `cont-short`,
+            label: `Pita entre línea +V y GND (0,4 Ω)`,
+            lcdValue: `0.4`,
+            lcdUnit: `Ω`,
+            scaleNote: `CORTO EN PLACA`,
+            beep: true,
+            verdictType: `error`,
+            verdictBadge: `Cortocircuito indeseado`,
+            meaning: `Una línea de alimentación y masa nunca deben pitar de forma continua con 0,4 Ω: hay un corto directo en pista, conector o componente.`,
+            action: `Inspeccionar conectores dañados, puentes de estaño o capacitores cerámicos en corto.`
+          }
+        ],
+        criteria: [
+          { condition: `Cable, pista o fusible sano`, reading: `0,1 Ω – 0,5 Ω + Pitido`, meaning: `Camino eléctrico íntegro sin cortes.`, action: `Elemento aprobado.` },
+          { condition: `Fusible quemado o cable cortado`, reading: `OL / Sin pitido`, meaning: `Circuito interrumpido o soldadura fría.`, action: `Reemplazar fusible o reparar conexión.` },
+          { condition: `Interruptor en prueba`, reading: `Pita en ON / OL en OFF`, meaning: `Conmutación mecánica correcta.`, action: `Si pita siempre o nunca, cambiar llave.` },
+          { condition: `Pitido entre +V y GND (equipo apagado)`, reading: `~0,0 Ω – 1,0 Ω + Pitido`, meaning: `Cortocircuito grave en riel de alimentación.`, action: `No energizar; diagnosticar corto antes de conectar.` }
+        ]
+      },
+      {
+        id: `diodo`,
+        symbol: `▸|—`,
+        name: `Diodos y LEDs (Prueba de Diodo)`,
+        category: `semiconductores`,
+        categoryLabel: `Semiconductores`,
+        shortCond: `Sin energía · Desoldar 1 pata · 2 sentidos`,
+        summary: `Evalúa la unión semiconductora enviando una corriente de prueba y midiendo la caída de tensión directa en Volts (típicamente ~0,6 V en silicio).`,
+        dialKey: `DIODE`,
+        dialAngle: -145,
+        redJack: `V`,
+        modeText: `DIODE · ▸|—`,
+        powerState: `off`,
+        powerBadge: `Circuito SIN energía · Fuera de circuito`,
+        tags: [
+          { label: `Desoldar 1 pata`, tone: `warning` },
+          { label: `Probar ambos sentidos`, tone: `default` },
+          { label: `Silicio ≈ 0,5–0,8 V`, tone: `positive` }
+        ],
+        conditions: {
+          power: `SIEMPRE SIN ENERGÍA`,
+          powerNote: `Desconectá la energía y descargá capacitores de alta tensión antes de probar semiconductores.`,
+          range: `Función Diodo (▸|—)`,
+          rangeNote: `No uses escala de Ohms común: la función diodo muestra directamente la caída de tensión de la unión en Volts.`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `Directo: Roja en Ánodo (+), Negra en Cátodo (−, lado de la banda). Inverso: invertir puntas.`,
+          desolder: `SÍ, desconectar al menos una pata`,
+          desolderNote: `Las bobinas, resistencias o semiconductores en paralelo dentro de la placa falsifican la prueba inversa.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Descargar capacitores antes de probar diodos de fuente`,
+        safetyText: `En fuentes conmutadas, los capacitores primarios pueden retener cientos de volts aun desenchufados. Verificá 0 V y aislá un terminal del diodo antes de aplicar la prueba.`,
+        steps: [
+          `Apagá el equipo, descargá capacitores y desoldá al menos un extremo del diodo.`,
+          `Conectá negra en COM y roja en V·Ω·mA. Seleccioná la función Diodo (▸|—).`,
+          `Polarización directa: apoyá la punta roja en el ánodo (+) y la negra en el cátodo (−, marcado con una banda). Deberías leer ~0,5 V a 0,8 V (en LEDs puede encender tenue).`,
+          `Polarización inversa: invertí las puntas (negra en ánodo, roja en cátodo). Un diodo sano debe mostrar OL (o 1).`
+        ],
+        workshopTip: `Los diodos Schottky marcan caídas más bajas (0,15 V – 0,4 V) que los de silicio estándar (0,5 V – 0,8 V). Si un LED no enciende ni marca con el tester, puede ser blanco/azul con umbral > 3 V.`,
+        commonMistake: `Probar un diodo sin desoldarlo y creer que está en corto porque hay un transformador o resistencia de bajo valor en paralelo en la placa.`,
+        schematicType: `diode`,
+        scenarios: [
+          {
+            id: `diode-ok`,
+            label: `Diodo de silicio sano (0,61 V / OL)`,
+            lcdValue: `0.61`,
+            lcdUnit: `V`,
+            scaleNote: `DIRECTO · INV=OL`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Diodo en buen estado`,
+            meaning: `Conduce en sentido directo con caída normal de silicio (~0,5 V a 0,8 V, típico 0,6 V) y bloquea totalmente en sentido inverso (OL).`,
+            action: `Componente apto para volver a soldarse.`
+          },
+          {
+            id: `diode-short`,
+            label: `Diodo en cortocircuito (0,00 V ambos lados)`,
+            lcdValue: `0.00`,
+            lcdUnit: `V`,
+            scaleNote: `AMBOS SENTIDOS`,
+            beep: true,
+            verdictType: `error`,
+            verdictBadge: `Diodo en cortocircuito`,
+            meaning: `Marca cerca de 0,00 V tanto en directo como en inverso (suele activar el pitido de corto). La unión interna se fundió unida.`,
+            action: `Reemplazar el diodo de inmediato y revisar si quemó el fusible o el regulador asociado.`
+          },
+          {
+            id: `diode-open`,
+            label: `Diodo abierto (OL ambos lados)`,
+            lcdValue: `OL`,
+            lcdUnit: `V`,
+            scaleNote: `AMBOS SENTIDOS`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Diodo abierto`,
+            meaning: `No conduce en ninguna dirección (marca OL o 1 tanto en directo como en inverso).`,
+            action: `Reemplazar el diodo por uno de igual o superior corriente y tensión inversa.`
+          },
+          {
+            id: `diode-leak`,
+            label: `Diodo con fuga inversa (0,60 V / 1,45 V)`,
+            lcdValue: `1.45`,
+            lcdUnit: `V`,
+            scaleNote: `SENTIDO INVERSO`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Fuga en polarización inversa`,
+            meaning: `En sentido inverso debería marcar OL infinito; si aparece un voltaje parcial distinto de OL, el diodo tiene fugas.`,
+            action: `Reemplazar el diodo, ya que fallará bajo tensión real de trabajo.`
+          }
+        ],
+        criteria: [
+          { condition: `Diodo silicio sano`, reading: `Directo: 0,5 V – 0,8 V · Inverso: OL`, meaning: `Unión semiconductora íntegra.`, action: `Componente aprobado.` },
+          { condition: `Diodo LED sano`, reading: `Directo: ~1,6 V – 3,0 V + brillo tenue`, meaning: `Emite luz débil con puntas en polaridad correcta.`, action: `Inverso siempre debe marcar OL.` },
+          { condition: `Diodo en corto`, reading: `~0,00 V – 0,03 V en ambos sentidos`, meaning: `Unión destruida en cortocircuito.`, action: `Reemplazar.` },
+          { condition: `Diodo abierto`, reading: `OL (o 1) en ambos sentidos`, meaning: `Unión cortada internamente.`, action: `Reemplazar.` },
+          { condition: `Diodo con fuga`, reading: `Conduce un valor distinto de OL en inverso`, meaning: `Degradación de la barrera semiconductora.`, action: `Reemplazar.` }
+        ]
+      },
+      {
+        id: `puente-rectificador`,
+        symbol: `BR`,
+        name: `Puente Rectificador`,
+        category: `semiconductores`,
+        categoryLabel: `Semiconductores`,
+        shortCond: `Sin energía · 4 diodos internos`,
+        summary: `Encapsulado con cuatro diodos internos entre dos patas de alterna (~) y dos de continua (+ y −). Se diagnostica probando cada diodo por separado.`,
+        dialKey: `DIODE`,
+        dialAngle: -145,
+        redJack: `V`,
+        modeText: `DIODE · ▸|—`,
+        powerState: `off`,
+        powerBadge: `Sin energía · Desoldado o aislado`,
+        tags: [
+          { label: `Desoldar`, tone: `warning` },
+          { label: `Probar 4 ramas`, tone: `default` },
+          { label: `0,4–0,8 V y OL`, tone: `positive` }
+        ],
+        conditions: {
+          power: `SIEMPRE SIN ENERGÍA`,
+          powerNote: `Descargá el capacitor principal de filtro de la fuente antes de tocar el puente rectificador.`,
+          range: `Función Diodo (▸|—)`,
+          rangeNote: `Se miden los 4 diodos internos uno por uno en polarización directa e inversa.`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `Rama (−) a (~): roja en (−), negra en cada (~). Rama (~) a (+): roja en cada (~), negra en (+). Luego invertir.`,
+          desolder: `SÍ, retirar de la placa`,
+          desolderNote: `El bobinado del transformador entre las patas (~) y el capacitor de filtro en (+/−) alteran las lecturas.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Cuidado con el capacitor electrolítico principal`,
+        safetyText: `En fuentes conectadas a 220 V, el capacitor detrás del puente rectificador queda cargado a ~310 V CC incluso tras desenchufar. Descargalo de forma segura y verificá 0 V antes de desoldar.`,
+        steps: [
+          `Desenchufá el equipo, descargá el capacitor de filtro y desoldá el puente rectificador.`,
+          `Seleccioná función Diodo (▸|—), negra en COM y roja en V·Ω·mA.`,
+          `Medí los 2 diodos inferiores: punta roja en (−) y negra en cada pata (~); debe dar 0,4–0,8 V. Al invertir puntas, debe dar OL.`,
+          `Medí los 2 diodos superiores: punta roja en cada pata (~) y negra en (+); debe dar 0,4–0,8 V. Al invertir puntas, debe dar OL.`
+        ],
+        workshopTip: `Si un puente rectificador está en corto entre una pata (~) y (+), suele volar instantáneamente el fusible de entrada al enchufar el equipo.`,
+        commonMistake: `Cambiar el fusible quemado de entrada sin haber probado antes el puente rectificador: el nuevo fusible se volverá a quemar en el acto.`,
+        schematicType: `bridge`,
+        scenarios: [
+          {
+            id: `br-ok`,
+            label: `4 diodos sanos (0,58 V / OL)`,
+            lcdValue: `0.58`,
+            lcdUnit: `V`,
+            scaleNote: `4 RAMAS OK`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Puente rectificador sano`,
+            meaning: `Los cuatro diodos internos marcan entre 0,4 V y 0,8 V en sentido directo y OL en sentido inverso.`,
+            action: `Puente en buen estado.`
+          },
+          {
+            id: `br-short`,
+            label: `Rama en corto (0,01 V ambos sentidos)`,
+            lcdValue: `0.01`,
+            lcdUnit: `V`,
+            scaleNote: `~ A + EN CORTO`,
+            beep: true,
+            verdictType: `error`,
+            verdictBadge: `Puente en cortocircuito`,
+            meaning: `Uno o más diodos internos están en corto (~0 V en los dos sentidos). Provoca cortocircuito directo en la entrada de alterna.`,
+            action: `Reemplazar el puente rectificador completo.`
+          },
+          {
+            id: `br-open`,
+            label: `Rama abierta (OL ambos sentidos)`,
+            lcdValue: `OL`,
+            lcdUnit: `V`,
+            scaleNote: `RAMA ABIERTA`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Diodo interno abierto`,
+            meaning: `Una rama no conduce en ningún sentido: la fuente rectifica solo media onda o no entrega tensión continua.`,
+            action: `Reemplazar el puente rectificador.`
+          }
+        ],
+        criteria: [
+          { condition: `Puente sano`, reading: `4 diodos: 0,4–0,8 V directo / OL inverso`, meaning: `Rectificación de onda completa correcta.`, action: `Aprobado.` },
+          { condition: `Cualquier par en corto`, reading: `~0,00 V en ambos sentidos`, meaning: `Diodo interno destruido; quema fusible de entrada.`, action: `Reemplazar puente completo.` },
+          { condition: `Cualquier diodo abierto`, reading: `OL en ambos sentidos`, meaning: `Pérdida de rectificación o rizado extremo.`, action: `Reemplazar puente completo.` }
+        ]
+      },
+      {
+        id: `capacitor`,
+        symbol: `µF`,
+        name: `Capacitores (Electrolíticos y Cerámicos)`,
+        category: `pasivos`,
+        categoryLabel: `Componentes pasivos y placa`,
+        shortCond: `Descargar a 0 V · Sacar de placa`,
+        summary: `Verifica la capacidad real en µF/nF contra la tolerancia impresa y detecta capacitores secos, en cortocircuito o con signos físicos de falla.`,
+        dialKey: `CAP`,
+        dialAngle: -108,
+        redJack: `V`,
+        modeText: `CAP · µF`,
+        powerState: `off`,
+        powerBadge: `Sin energía · DESCARGADO a 0 V`,
+        tags: [
+          { label: `Descargar a 0 V antes`, tone: `danger` },
+          { label: `Desoldar 1 pata`, tone: `warning` },
+          { label: `No mide ESR`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `SIN ENERGÍA y DESCARGADO`,
+          powerNote: `Antes de medir capacitancia, verificá con el tester en V⎓ que el capacitor esté en 0 V.`,
+          range: `Función Capacitancia (µF / nF)`,
+          rangeNote: `En capacitores grandes la lectura puede tardar varios segundos hasta estabilizarse.`,
+          probes: `Negra en COM · Roja en V·Ω·mA (o Cx)`,
+          probesNote: `En electrolíticos respetá la polaridad: Roja al (+), Negra al (−, franja lateral). En cerámicos no importa.`,
+          desolder: `SÍ, sacar o desoldar al menos una pata`,
+          desolderNote: `Otros capacitores y componentes en paralelo en la placa suman o distorsionan por completo la lectura.`
+        },
+        safetyRisk: `high`,
+        safetyLabel: `OBLIGATORIO: Descargar todo capacitor antes de medir`,
+        safetyText: `Un capacitor cargado conectado en la función de capacitancia o resistencia descarga su energía dentro del multímetro y puede destruirlo al instante (y dar una descarga eléctrica al usuario). Medí primero en V⎓ para asegurar 0 V.`,
+        steps: [
+          `Desenchufá el equipo, descargá el capacitor (ej. mediante una resistencia de descarga) y confirmá 0,0 V con el multímetro.`,
+          `Desoldá al menos una pata para aislarlo del resto de la placa.`,
+          `Colocá la perilla en Capacitancia (µF). En electrolíticos apoyá la punta roja en (+) y la negra en (−).`,
+          `Esperá unos segundos a que estabilice y compará el valor medido con la tolerancia impresa (±20% en electrolíticos; ±5% en marcha de motores).`
+        ],
+        workshopTip: `Si un capacitor cerámico SMD está en cortocircuito en placa (tumbando una línea de 5 V a 0,3 V), medí Ω/Continuidad a masa o usá una fuente limitada en corriente y detectá cuál se calienta al tacto o con sonda térmica.`,
+        commonMistake: `Dar por bueno un capacitor electrolítico viejo de fuente conmutada solo porque marca sus µF exactos: el tester estándar no ve la ESR (resistencia serie interna) elevada.`,
+        schematicType: `capacitor`,
+        scenarios: [
+          {
+            id: `cap-ok`,
+            label: `Electrolítico 47 µF sano (47,3 µF)`,
+            lcdValue: `47.3`,
+            lcdUnit: `µF`,
+            scaleNote: `TOL: ±20%`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Capacidad dentro de tolerancia`,
+            meaning: `Un capacitor de 47 µF con tolerancia ±20% es válido entre 37,6 µF y 56,4 µF. Visualmente debe tener tapa plana y base sellada.`,
+            action: `Revisar visualmente que no esté abombado ni sulfatado; si el circuito falla por rizado, verificar ESR.`
+          },
+          {
+            id: `cap-dry`,
+            label: `Capacitor seco / desvalorizado (11,2 µF)`,
+            lcdValue: `11.2`,
+            lcdUnit: `µF`,
+            scaleNote: `NOMINAL: 47 µF`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Seco · Fuera de tolerancia`,
+            meaning: `Perdió gran parte de su capacitancia nominal por envejecimiento o calor. Produce fallas de encendido o inestabilidad en fuentes.`,
+            action: `Reemplazar por uno nuevo de igual capacitancia, igual o mayor voltaje y temperatura (ej. 105 °C).`
+          },
+          {
+            id: `cap-short`,
+            label: `Cerámico o electrolítico en corto (0,8 Ω)`,
+            lcdValue: `0.00`,
+            lcdUnit: `Ω`,
+            scaleNote: `EN Ω / CONT`,
+            beep: true,
+            verdictType: `error`,
+            verdictBadge: `Cortocircuito interno`,
+            meaning: `En modo Ω o Continuidad marca cerca de 0 Ω en lugar de subir progresivamente. Típica falla de capacitores cerámicos que tiran abajo rieles de alimentación.`,
+            action: `Reemplazar de inmediato.`
+          },
+          {
+            id: `cap-esr`,
+            label: `Marca 47 µF pero tapa abombada`,
+            lcdValue: `46.8`,
+            lcdUnit: `µF`,
+            scaleNote: `FÍSICO: HINCHADO`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Posible ESR alta (no vista por el tester)`,
+            meaning: `Un electrolítico viejo puede marcar capacidad correcta y aun así tener alta resistencia interna (ESR), impidiendo que la fuente conmutada arranque.`,
+            action: `Si la tapa está abombada, la base hinchada o hay pérdida de líquido, reemplazalo sin dudar aunque la capacidad marque bien.`
+          }
+        ],
+        criteria: [
+          { condition: `Electrolítico dentro de tolerancia`, reading: `Valor impreso ±20% (ej. 47,3 µF)`, meaning: `Capacidad correcta (si no hay daño físico ni ESR alta).`, action: `Inspeccionar tapa/base antes de reusar.` },
+          { condition: `Capacitor de marcha de motor`, reading: `Valor impreso ±5%`, meaning: `Tolerancia más estricta que electrolíticos.`, action: `Si cae más de 5–10%, el motor pierde fuerza.` },
+          { condition: `Capacitor seco`, reading: `Muy por debajo del valor nominal / OL`, meaning: `Electrolito seco; causa clásica de fuentes que no encienden.`, action: `Reemplazar.` },
+          { condition: `Cortocircuito interno`, reading: `~0 Ω en escala de resistencia`, meaning: `Falla frecuente en cerámicos SMD.`, action: `Reemplazar.` },
+          { condition: `ESR elevada`, reading: `Capacidad normal pero tapa abombada/líquido`, meaning: `Resistencia interna alta; invisible al capacímetro común.`, action: `Medir con medidor de ESR o reemplazar por inspección visual.` }
+        ]
+      },
+      {
+        id: `transistor`,
+        symbol: `Q`,
+        name: `Transistores BJT (NPN / PNP)`,
+        category: `semiconductores`,
+        categoryLabel: `Semiconductores`,
+        shortCond: `Sin energía · Fuera de placa · Función Diodo`,
+        summary: `Diagnóstico de transistores bipolares (Base, Colector, Emisor) tratándolos como dos diodos internos unidos en la Base mediante la función de prueba de diodo.`,
+        dialKey: `DIODE`,
+        dialAngle: -145,
+        redJack: `V`,
+        modeText: `DIODE · ▸|—`,
+        powerState: `off`,
+        powerBadge: `Sin energía · Desoldado`,
+        tags: [
+          { label: `Desoldar completo`, tone: `warning` },
+          { label: `6 mediciones entre B-C-E`, tone: `default` },
+          { label: `C-E siempre OL`, tone: `positive` }
+        ],
+        conditions: {
+          power: `SIEMPRE SIN ENERGÍA`,
+          powerNote: `Descargá capacitores del circuito antes de extraer el transistor.`,
+          range: `Función Diodo (▸|—)`,
+          rangeNote: `Mide la caída de unión Base-Emisor y Base-Colector (~0,5 V a 0,8 V).`,
+          probes: `Negra en COM · Roja en V·Ω·mA`,
+          probesNote: `NPN: Roja fija en Base (B) conduce hacia C y E. PNP: Negra fija en Base (B) conduce hacia C y E.`,
+          desolder: `SÍ, sacar del circuito`,
+          desolderNote: `Las resistencias de polarización y bobinas en placa conectan B, C y E entre sí y arruinan el diagnóstico.`
+        },
+        safetyRisk: `low`,
+        safetyLabel: `Verificar pinout en hoja de datos y descargar capacitores`,
+        safetyText: `Los encapsulados no siempre tienen el mismo orden de pines (BCE, CBE, EBC). Confirmá cuál es la Base antes de dar por fallado un transistor, y descargá capacitores de etapa de potencia.`,
+        steps: [
+          `Desoldá el transistor de la placa e identificá sus terminales (Base, Colector, Emisor).`,
+          `Colocá el multímetro en función Diodo (▸|—), negra en COM y roja en V·Ω·mA.`,
+          `Para NPN: apoyá la punta roja en la Base (B) y medí con la negra en Colector (C) y en Emisor (E); ambas deben dar ~0,5–0,8 V (B-E levemente mayor que B-C). Para PNP: dejá fija la negra en Base (B) y medí con la roja.`,
+          `Invertí las puntas en B-C y B-E (deben dar OL) y medí entre Colector y Emisor en ambos sentidos (debe dar OL siempre).`
+        ],
+        workshopTip: `La unión Base-Emisor suele tener unos milivolts más de caída que la unión Base-Colector (ej. B-E = 0,68 V y B-C = 0,65 V). Eso ayuda a distinguir Colector de Emisor si no tenés el datasheet.`,
+        commonMistake: `Medir un transistor MOSFET con el procedimiento de un BJT o confundir un diodo damper interno entre C y E (en transistores de salida horizontal) con un corto.`,
+        schematicType: `transistor`,
+        scenarios: [
+          {
+            id: `q-ok`,
+            label: `BJT NPN/PNP sano (B-E 0,68 V / C-E OL)`,
+            lcdValue: `0.68`,
+            lcdUnit: `V`,
+            scaleNote: `B→E · C↔E=OL`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Transistor en buen estado`,
+            meaning: `Conduce solo en sentido directo en B-E y B-C (0,5–0,8 V), bloquea al invertir y mantiene aislamiento total (OL) entre Colector y Emisor.`,
+            action: `Transistor funcional; respetar orientación al volver a soldar.`
+          },
+          {
+            id: `q-short`,
+            label: `Corto Colector-Emisor (0,02 V)`,
+            lcdValue: `0.02`,
+            lcdUnit: `V`,
+            scaleNote: `C ↔ E EN CORTO`,
+            beep: true,
+            verdictType: `error`,
+            verdictBadge: `Transistor en cortocircuito`,
+            meaning: `Conducción directa entre Colector y Emisor (~0 V en ambos sentidos). Es la falla más común cuando se excede la corriente o temperatura.`,
+            action: `Reemplazar transistor y revisar resistencias de base/emisor asociadas antes de energizar.`
+          },
+          {
+            id: `q-open`,
+            label: `Unión abierta (OL en B-E)`,
+            lcdValue: `OL`,
+            lcdUnit: `V`,
+            scaleNote: `B ↔ E ABIERTA`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Unión interna abierta`,
+            meaning: `No hay conducción entre Base y Emisor (o Base y Colector) en ninguna polaridad.`,
+            action: `Reemplazar transistor.`
+          },
+          {
+            id: `q-leak`,
+            label: `Fuga entre Colector y Emisor (1,35 V)`,
+            lcdValue: `1.35`,
+            lcdUnit: `V`,
+            scaleNote: `FUGA C ↔ E`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Transistor con fugas`,
+            meaning: `Entre Colector y Emisor debería leer OL infinito; una lectura de tensión indica fuga en el silicio.`,
+            action: `Reemplazar el transistor.`
+          }
+        ],
+        criteria: [
+          { condition: `NPN sano`, reading: `Roja en B → C/E: 0,5–0,8 V · Inverso y C-E: OL`, meaning: `Ambas uniones íntegras y C-E aislado.`, action: `Aprobado.` },
+          { condition: `PNP sano`, reading: `Negra en B → C/E: 0,5–0,8 V · Inverso y C-E: OL`, meaning: `Ambas uniones íntegras y C-E aislado.`, action: `Aprobado.` },
+          { condition: `Corto C-E o B-E`, reading: `~0,00 V – 0,05 V en ambos sentidos`, meaning: `Transistor destruido en cortocircuito.`, action: `Reemplazar y revisar etapa excitadora.` },
+          { condition: `Unión abierta`, reading: `OL en ambos sentidos en B-E o B-C`, meaning: `Unión cortada internamente.`, action: `Reemplazar.` },
+          { condition: `Fuga C-E`, reading: `Lectura distinta de OL entre C y E`, meaning: `Semiconductor degradado con fuga.`, action: `Reemplazar.` }
+        ]
+      },
+      {
+        id: `temperatura`,
+        symbol: `°C`,
+        name: `Temperatura (Sonda Tipo K / Detección de cortos)`,
+        category: `magnitudes`,
+        categoryLabel: `Magnitudes y diagnóstico térmico`,
+        shortCond: `Sonda Tipo K · Sin tensión peligrosa`,
+        summary: `Mide la temperatura superficial de componentes o disipadores con termocupla para localizar capacitores o integrados en cortocircuito alimentados con corriente limitada.`,
+        dialKey: `TEMP`,
+        dialAngle: -35,
+        redJack: `V`,
+        modeText: `TEMP · °C`,
+        powerState: `on`,
+        powerBadge: `Fuente limitada / Superficie aislada`,
+        tags: [
+          { label: `Sonda Tipo K`, tone: `default` },
+          { label: `Localiza cortos en placa`, tone: `positive` },
+          { label: `No desoldar`, tone: `neutral` }
+        ],
+        conditions: {
+          power: `Placa con fuente limitada en corriente (o apagada caliente)`,
+          powerNote: `En diagnóstico de cortos se inyecta corriente limitada (ej. 1 A en línea de 5 V) para que solo caliente el componente dañado.`,
+          range: `Función Temperatura (°C / °F)`,
+          rangeNote: `Muestra la lectura directa de la termocupla conectada.`,
+          probes: `Termocupla en COM (−) y V·Ω·mA·°C°F (+)`,
+          probesNote: `Respetar polaridad de la ficha tipo K y tocar suavemente el cuerpo del componente con la punta de la sonda.`,
+          desolder: `NO desoldar`,
+          desolderNote: `Justamente se utiliza sobre la placa armada para saber qué componente reemplazar.`
+        },
+        safetyRisk: `high`,
+        safetyLabel: `No aplicar tensión a los terminales en modo Temperatura`,
+        safetyText: `Para evitar lesiones o daños al multímetro, nunca intentes medir con tensión superior a 60 V CC o 30 V CA presente cerca de la termocupla sin aislamiento adecuado, y nunca apliques voltaje directo en la entrada de temperatura.`,
+        steps: [
+          `Retirá las puntas comunes y conectá la sonda termocupla respetando (+) y (−) en los bornes indicados del multímetro.`,
+          `Girá la perilla a la función °C / °F.`,
+          `Si diagnosticás un corto en placa, conectá una fuente limitada (ej. 1 A en la línea en corto) y tocá con la sonda los capacitores o integrados sospechosos.`,
+          `Identificá el componente con pico térmico anormal, apagá la fuente y reemplazalo.`
+        ],
+        workshopTip: `Caso real del Mapa del Multímetro: línea de 5 V marcando 0,8 Ω a masa; con fuente limitada a 1 A cae a 0,3 V y un capacitor cerámico se recalienta de inmediato. Al cambiarlo, la línea vuelve a 5 V.`,
+        commonMistake: `Inyectar corriente con una fuente sin limitador (ej. batería directa): podés volar las pistas de cobre antes de detectar qué componente calienta.`,
+        schematicType: `temp`,
+        scenarios: [
+          {
+            id: `temp-ok`,
+            label: `Operación normal (34 °C)`,
+            lcdValue: `34`,
+            lcdUnit: `°C`,
+            scaleNote: `SONDA TIPO K`,
+            beep: false,
+            verdictType: `positive`,
+            verdictBadge: `Temperatura normal`,
+            meaning: `Temperatura ambiente o levemente tibia esperada en componentes activos funcionando correctamente.`,
+            action: `No hay indicio de sobrecalentamiento.`
+          },
+          {
+            id: `temp-hot`,
+            label: `Componente en corto calentando (89 °C)`,
+            lcdValue: `89`,
+            lcdUnit: `°C`,
+            scaleNote: `FUENTE LIMITADA 1A`,
+            beep: false,
+            verdictType: `error`,
+            verdictBadge: `Foco térmico · Componente en corto`,
+            meaning: `Con la fuente limitada en corriente, toda la potencia se concentra en el componente en cortocircuito (como un capacitor cerámico o regulador dañado).`,
+            action: `Apagar fuente, desoldar el componente señalado, verificar que desapareció el corto a masa en Ω y reemplazar.`
+          },
+          {
+            id: `temp-open`,
+            label: `Termocupla desconectada / abierta (OL)`,
+            lcdValue: `OL`,
+            lcdUnit: `°C`,
+            scaleNote: `SONDA ABIERTA`,
+            beep: false,
+            verdictType: `warning`,
+            verdictBadge: `Sonda desconectada o cortada`,
+            meaning: `El circuito de la termocupla está abierto o mal insertado en los bornes del multímetro.`,
+            action: `Verificar inserción firme de la ficha tipo K en COM y V·°C.`
+          }
+        ],
+        criteria: [
+          { condition: `Temperatura estable en trabajo`, reading: `25 °C – 50 °C (según componente)`, meaning: `Disipación normal del circuito.`, action: `Sin fallas térmicas.` },
+          { condition: `Subida brusca localizada (fuente limitada)`, reading: `> 70 °C – 100 °C puntual`, meaning: `Componente en cortocircuito disipando la corriente limitada.`, action: `Desoldar y medir fuera de placa para confirmar corto.` },
+          { condition: `Lectura errática o OL`, reading: `OL o temperatura ambiente falsa`, meaning: `Termocupla mal conectada o cable cortado.`, action: `Revisar ficha tipo K y continuidad de la sonda.` }
+        ]
+      }
+    ];
+
+    // App State
+    let appState = {
+      selectedId: `voltaje-cc`,
+      category: `todos`,
+      searchQuery: ``,
+      scenarioIndex: 0,
+      soundEnabled: false,
+      checklist: {}
+    };
+
+    let audioCtx = null;
+
+    function playContinuityBeep() {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = `square`;
+        osc.frequency.setValueAtTime(2400, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.18);
+      } catch (e) {
+        // Audio gracefully ignored if blocked
+      }
+    }
+
+    function toggleAudioBeep() {
+      appState.soundEnabled = !appState.soundEnabled;
+      const lbl = document.getElementById(`sound-toggle-label`);
+      if (lbl) {
+        lbl.textContent = appState.soundEnabled
+          ? `Audio de continuidad: Encendido`
+          : `Audio de continuidad: Apagado`;
+      }
+      if (appState.soundEnabled) playContinuityBeep();
+      saveAppState();
+    }
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            selectedId: appState.selectedId,
+            category: appState.category,
+            checklist: appState.checklist,
+            soundEnabled: appState.soundEnabled
+          });
+        }
+      } catch (e) {
+        // Ignore persistence errors in non-hosted preview
+      }
+    }
+
+    function getFilteredItems() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return MEASURE_ITEMS.filter(function(item) {
+        const matchCat = appState.category === `todos` || item.category === appState.category;
+        if (!matchCat) return false;
+        if (!q) return true;
+        const haystack = [
+          item.name,
+          item.symbol,
+          item.summary,
+          item.shortCond,
+          item.conditions.power,
+          item.conditions.range,
+          item.conditions.probes,
+          item.workshopTip,
+          item.criteria.map(function(c) { return c.condition + ` ` + c.reading + ` ` + c.meaning; }).join(` `)
+        ].join(` `).toLowerCase();
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val;
+      renderCatalog();
+    }
+
+    function clearSearch() {
+      appState.searchQuery = ``;
+      const input = document.getElementById(`search-component`);
+      if (input) input.value = ``;
+      renderCatalog();
+    }
+
+    function setCategory(cat) {
+      appState.category = cat;
+      const tabs = document.querySelectorAll(`.cat-tab`);
+      tabs.forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.cat === cat);
+      });
+      renderCatalog();
+      saveAppState();
+    }
+
+    function resetFilters() {
+      appState.category = `todos`;
+      appState.searchQuery = ``;
+      const input = document.getElementById(`search-component`);
+      if (input) input.value = ``;
+      const tabs = document.querySelectorAll(`.cat-tab`);
+      tabs.forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.cat === `todos`);
+      });
+      renderCatalog();
+    }
+
+    function selectComponent(id) {
+      appState.selectedId = id;
+      appState.scenarioIndex = 0;
+      renderCatalog();
+      renderDetail();
+      saveAppState();
+    }
+
+    function selectScenario(idx) {
+      appState.scenarioIndex = idx;
+      renderScenarioDisplay();
+    }
+
+    function renderCatalog() {
+      const listEl = document.getElementById(`component-list`);
+      const emptyEl = document.getElementById(`empty-catalog`);
+      const countEl = document.getElementById(`catalog-count-val`);
+      if (!listEl) return;
+
+      const items = getFilteredItems();
+      if (countEl) countEl.textContent = items.length + ` / ` + MEASURE_ITEMS.length;
+
+      if (items.length === 0) {
+        listEl.innerHTML = ``;
+        if (emptyEl) emptyEl.hidden = false;
+        return;
+      }
+
+      if (emptyEl) emptyEl.hidden = true;
+      listEl.innerHTML = items.map(function(item) {
+        const isActive = item.id === appState.selectedId;
+        return `<li class="component-item">
+          <button type="button" class="component-btn ${isActive ? `is-active` : ``}" onclick="selectComponent('${item.id}')">
+            <span class="comp-symbol">${item.symbol}</span>
+            <span class="comp-meta">
+              <span class="comp-name">${item.name}</span>
+              <span class="comp-sub">${item.shortCond}</span>
+            </span>
+          </button>
+        </li>`;
+      }).join(``);
+    }
+
+    function getCurrentItem() {
+      for (let i = 0; i < MEASURE_ITEMS.length; i++) {
+        if (MEASURE_ITEMS[i].id === appState.selectedId) return MEASURE_ITEMS[i];
+      }
+      return MEASURE_ITEMS[0];
+    }
+
+    function renderSchematic(item) {
+      const svg = document.getElementById(`schematic-svg`);
+      const badge = document.getElementById(`schematic-power-badge`);
+      if (!svg) return;
+
+      if (badge) {
+        badge.textContent = item.powerBadge;
+        badge.className = `carbon-tag ` + (item.powerState === `off` ? `carbon-tag--danger` : item.powerState === `series` ? `carbon-tag--warning` : `carbon-tag--positive`);
+      }
+
+      let body = ``;
+      const type = item.schematicType;
+
+      if (type === `vdc`) {
+        body = `
+          <rect x="24" y="45" width="76" height="72" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="62" y="74" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">FUENTE CC</text>
+          <text x="62" y="92" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10">1,5V / 12V</text>
+          <text x="110" y="54" fill="var(--probe-red)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">+</text>
+          <text x="110" y="116" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">−</text>
+          <line x1="100" y1="60" x2="250" y2="60" stroke="var(--probe-red)" stroke-width="2"/>
+          <line x1="100" y1="104" x2="250" y2="104" stroke="var(--probe-black)" stroke-width="2"/>
+          <rect x="250" y="46" width="100" height="70" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="300" y="77" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">MULTÍMETRO</text>
+          <text x="300" y="95" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10">EN PARALELO</text>
+          <text x="175" y="52" text-anchor="middle" fill="var(--probe-red)" font-family="IBM Plex Mono, monospace" font-size="9">ROJA (VΩ)</text>
+          <text x="175" y="122" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="9">NEGRA (COM)</text>
+        `;
+      } else if (type === `vac`) {
+        body = `
+          <rect x="24" y="34" width="96" height="92" fill="var(--surface-container)" stroke="var(--error)" stroke-width="2"/>
+          <text x="72" y="52" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">220 V~</text>
+          <line x1="50" y1="66" x2="62" y2="86" stroke="var(--on-surface)" stroke-width="4"/>
+          <line x1="94" y1="66" x2="82" y2="86" stroke="var(--on-surface)" stroke-width="4"/>
+          <circle cx="72" cy="105" r="4" fill="var(--on-surface-variant)"/>
+          <text x="72" y="120" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="8">FASE / NEUTRO</text>
+          <path d="M 56 76 L 190 54 L 254 54" fill="none" stroke="var(--probe-red)" stroke-width="2"/>
+          <path d="M 88 76 L 190 104 L 254 104" fill="none" stroke="var(--probe-black)" stroke-width="2"/>
+          <rect x="254" y="42" width="102" height="76" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="305" y="72" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">CAT III 600V</text>
+          <text x="305" y="90" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10">EN PARALELO</text>
+          <text x="180" y="46" text-anchor="middle" fill="var(--probe-red)" font-family="IBM Plex Mono, monospace" font-size="9">CAPUCHÓN PROTECTOR</text>
+        `;
+      } else if (type === `drop`) {
+        body = `
+          <rect x="18" y="88" width="64" height="44" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="50" y="114" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">12 V</text>
+          <line x1="50" y1="88" x2="50" y2="52" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="50" y1="52" x2="108" y2="52" stroke="var(--on-surface)" stroke-width="2"/>
+          <rect x="108" y="40" width="110" height="24" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="163" y="56" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">TRAMO / FUSIBLE</text>
+          <line x1="218" y1="52" x2="300" y2="52" stroke="var(--on-surface)" stroke-width="2"/>
+          <rect x="274" y="88" width="76" height="44" fill="var(--surface-container)" stroke="var(--positive)" stroke-width="1.5"/>
+          <text x="312" y="114" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">CARGA ON</text>
+          <line x1="300" y1="52" x2="300" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="82" y1="112" x2="274" y2="112" stroke="var(--on-surface)" stroke-width="2"/>
+          <path d="M 102 52 L 102 18 L 224 18 L 224 52" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          <rect x="128" y="6" width="70" height="22" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="163" y="21" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">ΔV ≈ 0V</text>
+        `;
+      } else if (type === `series`) {
+        body = `
+          <rect x="20" y="42" width="68" height="78" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="54" y="78" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">FUENTE</text>
+          <text x="54" y="94" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="9">≤ 60 V</text>
+          <line x1="88" y1="54" x2="132" y2="54" stroke="var(--probe-red)" stroke-width="2"/>
+          <text x="110" y="46" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">CIRCUITO ABIERTO</text>
+          <rect x="132" y="34" width="106" height="40" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="185" y="52" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">TESTER (10A/mA)</text>
+          <text x="185" y="66" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="9">EN SERIE</text>
+          <line x1="238" y1="54" x2="278" y2="54" stroke="var(--probe-black)" stroke-width="2"/>
+          <rect x="278" y="42" width="76" height="78" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="316" y="84" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">CARGA</text>
+          <line x1="88" y1="108" x2="278" y2="108" stroke="var(--on-surface)" stroke-width="2"/>
+          <text x="185" y="142" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">NUNCA CONECTAR EN PARALELO CON LA FUENTE</text>
+        `;
+      } else if (type === `isolated` || type === `continuity`) {
+        const compLabel = type === `continuity` ? `CABLE / FUSIBLE / PISTA` : `RESISTOR (1 PATA AISLADA)`;
+        body = `
+          <rect x="108" y="44" width="164" height="36" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+          <text x="190" y="66" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">${compLabel}</text>
+          <line x1="70" y1="62" x2="108" y2="62" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="272" y1="62" x2="310" y2="62" stroke="var(--on-surface)" stroke-width="2"/>
+          <path d="M 70 62 L 70 116 L 132 116" fill="none" stroke="var(--probe-red)" stroke-width="2"/>
+          <path d="M 310 62 L 310 116 L 248 116" fill="none" stroke="var(--probe-black)" stroke-width="2"/>
+          <rect x="132" y="98" width="116" height="36" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="190" y="120" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">${type === `continuity` ? `CONTINUIDAD 🔊` : `OHMS Ω`}</text>
+          <text x="190" y="24" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">EQUIPO DESENCHUFADO · SIN ENERGÍA</text>
+        `;
+      } else if (type === `diode` || type === `bridge`) {
+        body = `
+          <line x1="88" y1="62" x2="162" y2="62" stroke="var(--probe-red)" stroke-width="2"/>
+          <polygon points="162,42 162,82 204,62" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="204" y1="42" x2="204" y2="82" stroke="var(--on-surface)" stroke-width="4"/>
+          <line x1="204" y1="62" x2="292" y2="62" stroke="var(--probe-black)" stroke-width="2"/>
+          <text x="125" y="48" text-anchor="middle" fill="var(--probe-red)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">ÁNODO (+) ROJA</text>
+          <text x="250" y="48" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">CÁTODO (−) NEGRA</text>
+          <text x="190" y="114" text-anchor="middle" fill="var(--positive)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">DIRECTO: ~0,5–0,8 V   |   INVERSO: OL</text>
+          <text x="190" y="136" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="9">${type === `bridge` ? `Probar los 4 diodos internos entre ~, + y −` : `Desoldar al menos 1 pata del circuito`}</text>
+        `;
+      } else if (type === `capacitor`) {
+        body = `
+          <text x="190" y="22" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">1. DESCARGAR A 0 V   2. DESOLDAR 1 PATA</text>
+          <line x1="90" y1="68" x2="174" y2="68" stroke="var(--probe-red)" stroke-width="2"/>
+          <line x1="174" y1="42" x2="174" y2="94" stroke="var(--on-surface)" stroke-width="4"/>
+          <line x1="198" y1="42" x2="198" y2="94" stroke="var(--on-surface)" stroke-width="4"/>
+          <line x1="198" y1="68" x2="290" y2="68" stroke="var(--probe-black)" stroke-width="2"/>
+          <text x="132" y="54" text-anchor="middle" fill="var(--probe-red)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">ROJA (+)</text>
+          <text x="244" y="54" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">NEGRA (−)</text>
+          <text x="190" y="128" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="9">Electrolíticos: respetar polaridad (±20%)</text>
+        `;
+      } else if (type === `transistor`) {
+        body = `
+          <circle cx="190" cy="64" r="34" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="176" y1="46" x2="176" y2="82" stroke="var(--on-surface)" stroke-width="3"/>
+          <line x1="100" y1="64" x2="176" y2="64" stroke="var(--probe-red)" stroke-width="2"/>
+          <line x1="176" y1="54" x2="216" y2="34" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="216" y1="34" x2="280" y2="34" stroke="var(--probe-black)" stroke-width="2"/>
+          <line x1="176" y1="74" x2="216" y2="94" stroke="var(--on-surface)" stroke-width="2"/>
+          <line x1="216" y1="94" x2="280" y2="94" stroke="var(--probe-black)" stroke-width="2"/>
+          <text x="90" y="60" text-anchor="end" fill="var(--probe-red)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">BASE (B)</text>
+          <text x="288" y="38" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">COLECTOR (C)</text>
+          <text x="288" y="98" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">EMISOR (E)</text>
+          <text x="190" y="132" text-anchor="middle" fill="var(--positive)" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">NPN: Roja en B → C/E 0,5-0,8V  |  PNP: Negra en B  |  C-E: OL</text>
+        `;
+      } else {
+        body = `
+          <rect x="44" y="48" width="110" height="62" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="99" y="74" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">PLACA / COMPONENTE</text>
+          <text x="99" y="92" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="9">CORRIENTE LIMITADA 1A</text>
+          <line x1="154" y1="78" x2="246" y2="78" stroke="var(--primary)" stroke-width="2.5"/>
+          <circle cx="154" cy="78" r="5" fill="var(--error)"/>
+          <rect x="246" y="54" width="104" height="48" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="298" y="76" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">SONDA TIPO K</text>
+          <text x="298" y="90" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="9">COM (−) / V·°C (+)</text>
+          <text x="190" y="138" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="9">Nunca aplicar tensión directa en modo temperatura</text>
+        `;
+      }
+
+      svg.innerHTML = body;
+    }
+
+    function updateMultimeterVisual(item, scenario) {
+      const dialKnob = document.getElementById(`svg-dial-knob`);
+      if (dialKnob) {
+        dialKnob.style.transform = `rotate(` + item.dialAngle + `deg)`;
+      }
+
+      // Highlight active dial label
+      const dialIds = [`OFF`, `VAC`, `VDC`, `mV`, `OHM`, `CONT`, `DIODE`, `CAP`, `AMP`, `TEMP`];
+      dialIds.forEach(function(key) {
+        const lbl = document.getElementById(`dial-lbl-` + key);
+        if (lbl) {
+          lbl.setAttribute(`fill`, key === item.dialKey ? `var(--primary)` : `var(--meter-tick)`);
+        }
+      });
+
+      // Highlight jacks (COM always active, red jack depends on item)
+      const jacks = [`10A`, `mA`, `COM`, `V`];
+      jacks.forEach(function(j) {
+        const ring = document.getElementById(`jack-ring-` + j);
+        const core = document.getElementById(`jack-core-` + j);
+        if (!ring || !core) return;
+        if (j === `COM`) {
+          ring.setAttribute(`stroke`, `var(--probe-black)`);
+          ring.setAttribute(`stroke-width`, `3`);
+          core.setAttribute(`fill`, `var(--probe-black)`);
+        } else if (j === item.redJack) {
+          ring.setAttribute(`stroke`, `var(--probe-red)`);
+          ring.setAttribute(`stroke-width`, `3.5`);
+          core.setAttribute(`fill`, `var(--probe-red)`);
+        } else {
+          ring.setAttribute(`stroke`, `var(--meter-tick)`);
+          ring.setAttribute(`stroke-width`, `1.5`);
+          core.setAttribute(`fill`, `var(--meter-body)`);
+        }
+      });
+
+      const probeLegend = document.getElementById(`svg-probe-legend`);
+      if (probeLegend) {
+        const jackName = item.redJack === `V` ? `V·Ω·mA` : item.redJack;
+        probeLegend.textContent = `NEGRA: COM  |  ROJA: ` + jackName;
+      }
+
+      // LCD values
+      const lcdMode = document.getElementById(`svg-lcd-mode`);
+      const lcdBeep = document.getElementById(`svg-lcd-beep`);
+      const lcdVal = document.getElementById(`svg-lcd-value`);
+      const lcdUnit = document.getElementById(`svg-lcd-unit`);
+      const lcdScale = document.getElementById(`svg-lcd-scale-note`);
+      const beepLed = document.getElementById(`svg-beep-led`);
+
+      if (lcdMode) lcdMode.textContent = item.modeText;
+      if (lcdVal) lcdVal.textContent = scenario.lcdValue;
+      if (lcdUnit) lcdUnit.textContent = scenario.lcdUnit;
+      if (lcdScale) lcdScale.textContent = scenario.scaleNote;
+      if (lcdBeep) lcdBeep.textContent = scenario.beep ? `🔊 BIP` : ``;
+      if (beepLed) beepLed.setAttribute(`fill`, scenario.beep ? `var(--positive)` : `var(--meter-tick)`);
+
+      if (scenario.beep) playContinuityBeep();
+    }
+
+    function renderScenarioDisplay() {
+      const item = getCurrentItem();
+      const idx = Math.min(appState.scenarioIndex, item.scenarios.length - 1);
+      const scenario = item.scenarios[idx];
+
+      // Scenario buttons
+      const btnWrap = document.getElementById(`scenario-buttons`);
+      if (btnWrap) {
+        btnWrap.innerHTML = item.scenarios.map(function(sc, i) {
+          return `<button type="button" class="scenario-btn ${i === idx ? `is-active` : ``}" onclick="selectScenario(${i})">${sc.label}</button>`;
+        }).join(``);
+      }
+
+      // Verdict strip
+      const strip = document.getElementById(`verdict-strip`);
+      const badge = document.getElementById(`verdict-badge`);
+      const reading = document.getElementById(`verdict-reading`);
+      const meaning = document.getElementById(`verdict-meaning`);
+      const action = document.getElementById(`verdict-action`);
+
+      if (strip) {
+        strip.className = `verdict-strip state-` + scenario.verdictType;
+      }
+      if (badge) {
+        badge.className = `verdict-badge state-` + scenario.verdictType;
+        badge.textContent = scenario.verdictBadge;
+      }
+      if (reading) reading.textContent = scenario.lcdValue + ` ` + scenario.lcdUnit;
+      if (meaning) meaning.textContent = scenario.meaning;
+      if (action) action.textContent = `Acción: ` + scenario.action;
+
+      updateMultimeterVisual(item, scenario);
+    }
+
+    function renderDetail() {
+      const item = getCurrentItem();
+
+      const catLabel = document.getElementById(`detail-category-label`);
+      const titleEl = document.getElementById(`detail-title`);
+      const summaryEl = document.getElementById(`detail-summary`);
+      const tagsEl = document.getElementById(`detail-tags`);
+
+      if (catLabel) catLabel.textContent = item.categoryLabel;
+      if (titleEl) {
+        const parts = item.name.split(` `);
+        const first = parts[0];
+        const rest = parts.slice(1).join(` `);
+        titleEl.innerHTML = first + ` <strong>` + rest + `</strong>`;
+      }
+      if (summaryEl) summaryEl.textContent = item.summary;
+      if (tagsEl) {
+        tagsEl.innerHTML = item.tags.map(function(t) {
+          const cls = t.tone === `default` ? `carbon-tag` : `carbon-tag carbon-tag--` + t.tone;
+          return `<span class="${cls}">${t.label}</span>`;
+        }).join(``);
+      }
+
+      // 4 Conditions
+      const setEl = function(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      setEl(`cond-power`, item.conditions.power);
+      setEl(`cond-power-note`, item.conditions.powerNote);
+      setEl(`cond-range`, item.conditions.range);
+      setEl(`cond-range-note`, item.conditions.rangeNote);
+      setEl(`cond-probes`, item.conditions.probes);
+      setEl(`cond-probes-note`, item.conditions.probesNote);
+      setEl(`cond-desolder`, item.conditions.desolder);
+      setEl(`cond-desolder-note`, item.conditions.desolderNote);
+
+      // Safety
+      const safetyStrip = document.getElementById(`safety-strip`);
+      if (safetyStrip) {
+        safetyStrip.className = `safety-strip` + (item.safetyRisk === `low` ? ` is-low-risk` : ``);
+      }
+      setEl(`safety-label`, item.safetyLabel);
+      setEl(`safety-text`, item.safetyText);
+
+      // Steps
+      const stepsEl = document.getElementById(`steps-list`);
+      if (stepsEl) {
+        stepsEl.innerHTML = item.steps.map(function(step, idx) {
+          const num = idx < 9 ? `0` + (idx + 1) : String(idx + 1);
+          return `<li><span class="step-num">${num}</span><span>${step}</span></li>`;
+        }).join(``);
+      }
+
+      setEl(`workshop-tip`, item.workshopTip);
+      setEl(`common-mistake`, item.commonMistake);
+
+      // Criteria Table
+      const tbody = document.getElementById(`criteria-tbody`);
+      if (tbody) {
+        tbody.innerHTML = item.criteria.map(function(row) {
+          return `<tr>
+            <td><strong>${row.condition}</strong></td>
+            <td class="mono-cell">${row.reading}</td>
+            <td>${row.meaning}</td>
+            <td>${row.action}</td>
+          </tr>`;
+        }).join(``);
+      }
+
+      renderSchematic(item);
+      renderScenarioDisplay();
+    }
+
+    // Manual Range Calculator
+    function applyRangePreset(type, val, btn) {
+      const typeEl = document.getElementById(`range-type`);
+      const valEl = document.getElementById(`range-expected`);
+      if (typeEl) typeEl.value = type;
+      if (valEl) valEl.value = String(val);
+
+      const allPresets = document.querySelectorAll(`.preset-btn`);
+      allPresets.forEach(function(b) { b.classList.remove(`is-active`); });
+      if (btn) btn.classList.add(`is-active`);
+
+      updateRangeCalculator();
+    }
+
+    function updateRangeCalculator() {
+      const typeEl = document.getElementById(`range-type`);
+      const valEl = document.getElementById(`range-expected`);
+      const scaleOut = document.getElementById(`range-result-scale`);
+      const whyOut = document.getElementById(`range-result-why`);
+      const overOut = document.getElementById(`range-result-overload`);
+      if (!typeEl || !valEl || !scaleOut || !whyOut || !overOut) return;
+
+      const type = typeEl.value;
+      const val = parseFloat(valEl.value);
+
+      if (isNaN(val) || val < 0) {
+        scaleOut.textContent = `Ingresá un valor válido`;
+        whyOut.textContent = `Escribí un número positivo mayor o igual a cero para calcular la escala manual.`;
+        overOut.textContent = ``;
+        return;
+      }
+
+      let rec = ``;
+      let why = ``;
+      let overload = ``;
+
+      if (type === `vdc`) {
+        if (val <= 0.2) {
+          rec = `200 mV`;
+          why = `Es la escala más fina de V⎓: permite leer décimas y centésimas (ej. 0,08 V se lee como 80,0 mV con máxima resolución).`;
+          overload = `Si supera 200 mV aparecerá OL; subí a 2 V.`;
+        } else if (val <= 2) {
+          rec = `2 V (o 2000m)`;
+          why = `Es la menor escala de V⎓ que supera ${val} V, aprovechando todos los dígitos de la pantalla.`;
+          overload = `Si el valor real supera 2,00 V mostrará OL; pasá a 20 V.`;
+        } else if (val <= 20) {
+          rec = `20 V`;
+          why = `Supera ${val} V (la de 2 V se quedaría corta) y ofrece mucha más resolución que la escala de 200 V o 600 V.`;
+          overload = `Ideal para baterías de 12 V y fuentes de 5 V / 12 V / 19 V.`;
+        } else if (val <= 200) {
+          rec = `200 V`;
+          why = `Escala manual inmediata superior a ${val} V. Recordá precaución especial arriba de 60 V CC.`;
+          overload = `Si supera 200 V mostrará OL; pasá a 600 V (o 1000 V según modelo).`;
+        } else if (val <= 600) {
+          rec = `600 V (o 1000 V)`;
+          why = `Escala máxima de tensión continua para valores mayores a 200 V. Verificá la categoría CAT del multímetro.`;
+          overload = `No excedas el límite máximo marcado en el frontal del tester.`;
+        } else {
+          rec = `Fuera de límite seguro (tester básico)`;
+          why = `Supera los 600 V estándar de un multímetro de mano común.`;
+          overload = `No intentes medir esta tensión con un instrumento sin la categoría adecuada.`;
+        }
+      } else if (type === `vac`) {
+        if (val <= 200) {
+          rec = `200 V~`;
+          why = `Sirve para salidas de transformadores pequeños o redes de 110–127 V~.`;
+          overload = `Si es una red de 220 V~ marcará OL: nunca uses 200 V~ en tomacorrientes de 220 V.`;
+        } else if (val <= 600) {
+          rec = `600 V~ (o 750 V~ / 500 V~)`;
+          why = `Es la escala alta de alterna indicada para 220 V~ domiciliarios. Usá tester mínimo CAT III 600 V y capuchones.`;
+          overload = `Si desconocés la tensión alterna, empezá siempre por esta escala mayor.`;
+        } else {
+          rec = `Fuera de límite (> 600 V~)`;
+          why = `La mayoría de los testers portátiles de mano limitan CA a 500–750 V rms.`;
+          overload = `Requiere equipamiento e intervención de electricista matriculado.`;
+        }
+      } else if (type === `ohm`) {
+        if (val <= 200) {
+          rec = `200 Ω`;
+          why = `Escala más precisa para resistencias bajas (ej. calefactor de 48 Ω) y para verificar cables/cortos a masa.`;
+          overload = `Descontá 0,1–0,5 Ω de las puntas de prueba o presioná REL.`;
+        } else if (val <= 2000) {
+          rec = `2k Ω (2000 Ω)`;
+          why = `La escala inmediata superior que cubre hasta 2.000 Ω (ej. resistencias de 1 kΩ).`;
+          overload = `Si marca OL, subí a 20k Ω.`;
+        } else if (val <= 20000) {
+          rec = `20k Ω`;
+          why = `Ideal para valores como 4,7 kΩ o 10 kΩ: 2k sería poco y 200k tendría menos detalle.`;
+          overload = `Recordá desconectar energía y desoldar al menos una pata.`;
+        } else if (val <= 200000) {
+          rec = `200k Ω`;
+          why = `Cubre resistencias medianas-altas hasta 200.000 Ω.`;
+          overload = `Si supera 200 kΩ, pasá a 2M Ω o 20M Ω.`;
+        } else {
+          rec = `2M Ω o 20M Ω`;
+          why = `Para resistencias muy altas. Evitá tocar la parte metálica de las puntas con los dedos para no sumar tu resistencia corporal.`;
+          overload = `Si en 20M Ω sigue marcando OL, el componente está abierto.`;
+        }
+      } else {
+        if (val <= 0.2) {
+          rec = `200 mA (borne mA)`;
+          why = `Permite medir consumos pequeños de placas electrónicas hasta 200 mA en serie.`;
+          overload = `Si desconocés el consumo real, empezá SIEMPRE por el borne 10 A para no quemar el fusible.`;
+        } else if (val <= 10) {
+          rec = `10 A (borne 10A)`;
+          why = `Borne de alta corriente para mediciones en serie de hasta 10 A.`;
+          overload = `Nunca conectes en paralelo y no midas corriente de 220 V domiciliarios con tester común (usá pinza amperométrica).`;
+        } else {
+          rec = `Usar Pinza Amperométrica (> 10 A)`;
+          why = `Supera el máximo de 10 A del multímetro portátil.`;
+          overload = `Abrazá un solo cable a la vez con la pinza amperométrica para evitar errores de campo magnético.`;
+        }
+      }
+
+      scaleOut.textContent = rec;
+      whyOut.textContent = why;
+      overOut.textContent = overload;
+    }
+
+    // 10-Second Safety Checklist
+    function toggleChecklistItem(id, checked) {
+      appState.checklist[id] = checked;
+      renderChecklistStatus();
+      saveAppState();
+    }
+
+    function renderChecklist() {
+      const ul = document.getElementById(`checklist-items`);
+      if (!ul) return;
+      ul.innerHTML = CHECKLIST_ITEMS.map(function(item) {
+        const isChecked = Boolean(appState.checklist[item.id]);
+        return `<li>
+          <label class="check-label">
+            <input
+              type="checkbox"
+              class="check-input"
+              ${isChecked ? `checked` : ``}
+              onchange="toggleChecklistItem('${item.id}', this.checked)"
+            >
+            <span class="check-text">${item.text}</span>
+          </label>
+        </li>`;
+      }).join(``);
+      renderChecklistStatus();
+    }
+
+    function renderChecklistStatus() {
+      const total = CHECKLIST_ITEMS.length;
+      let done = 0;
+      CHECKLIST_ITEMS.forEach(function(item) {
+        if (appState.checklist[item.id]) done++;
+      });
+      const pct = Math.round((done / total) * 100);
+      const statusText = document.getElementById(`checklist-status-text`);
+      const pctEl = document.getElementById(`checklist-percent`);
+      const bar = document.getElementById(`checklist-bar`);
+
+      if (statusText) {
+        statusText.textContent = done === total
+          ? `${done} de ${total} · Listo para medir con seguridad`
+          : `${done} de ${total} verificaciones listas`;
+      }
+      if (pctEl) pctEl.textContent = pct + `%`;
+      if (bar) {
+        bar.style.width = pct + `%`;
+        bar.classList.toggle(`is-complete`, done === total);
+      }
+    }
+
+    function resetChecklist(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(function() {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reiniciar`;
+      }
+      appState.checklist = {};
+      renderChecklist();
+      saveAppState();
+    }
+
+    // Initialization
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedId) appState.selectedId = saved.selectedId;
+            if (saved.category) appState.category = saved.category;
+            if (saved.checklist && typeof saved.checklist === `object`) appState.checklist = saved.checklist;
+            if (typeof saved.soundEnabled === `boolean`) appState.soundEnabled = saved.soundEnabled;
+          }
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+
+      // Sync category tab UI
+      const tabs = document.querySelectorAll(`.cat-tab`);
+      tabs.forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.cat === appState.category);
+      });
+
+      const soundLbl = document.getElementById(`sound-toggle-label`);
+      if (soundLbl) {
+        soundLbl.textContent = appState.soundEnabled
+          ? `Audio de continuidad: Encendido`
+          : `Audio de continuidad: Apagado`;
+      }
+
+      renderCatalog();
+      renderDetail();
+      renderChecklist();
+      updateRangeCalculator();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        // Safe standalone fallback
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
